@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.lol6709.deutsch",
+    "sha256_cert_fingerprints": ["7C:FA:31:E9:9F:BB:E7:81:E1:BC:30:DC:9B:F1:63:96:1E:73:60:9D:39:8A:10:28:1B:39:9E:0E:C8:66:02:DC"]
+  }
+}]
