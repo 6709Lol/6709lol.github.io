@@ -1,0 +1,3 @@
+voice.onnx: Spleeter 2 stems, Deezer, MIT License (conversion: k2-fsa/sherpa-onnx)
+enc.onnx, dec.onnx, join.onnx, tokens.txt: Zipformer-ru small, Alpha Cephei (Vosk), Apache License 2.0
+ort.js, ort.wasm: ONNX Runtime Web 1.23.0, Microsoft, MIT License
