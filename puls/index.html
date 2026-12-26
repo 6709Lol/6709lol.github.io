@@ -61,7 +61,7 @@ nav button{flex:none;background:none;color:var(--dim);padding:0 13px}nav [aria-s
 .wave{position:relative;height:74px;margin:4px 12px 6px;touch-action:none;cursor:pointer}.wave canvas{width:100%;height:100%;display:block}.fine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:4px 12px}.fine div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fine span{grid-column:1/-1;font-size:14px;color:var(--dim)}.fine button{background:var(--p);padding:0 4px}
 .hint{margin:2px 16px;color:var(--dim);font-size:14px}
 @media(max-height:620px){#panel{height:140px}}
-@media(min-width:900px){#app{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) 440px;gap:12px 20px;padding:18px}#stage{grid-area:1/1/4/2;margin:0}#tr{grid-area:4/1}header{grid-area:1/2;padding:0}nav{grid-area:2/2;flex-wrap:wrap;padding:0}#panel{grid-area:3/2/5/3;height:auto}.row{flex-wrap:wrap;padding-inline:4px}}
+@media(hover:hover){button:hover{filter:brightness(1.15)}.th:hover{color:var(--ink)}}
 </style>
 <nav id="tabs" role="tablist" aria-label="Налаштування"></nav>
 <div id="panel" role="tabpanel"></div>
@@ -73,7 +73,9 @@ h1{font-size:26px;line-height:1.1;margin:0 0 14px}dialog p{margin:0 0 8px;color:
 #rv{display:block;margin:0 auto 12px;max-width:100%;max-height:46dvh;border-radius:14px;background:#000}
 #bar{height:8px;border-radius:8px;background:var(--p2);overflow:hidden;margin:0 0 10px}#bar i{display:block;height:100%;width:0;background:var(--a)}
 #inst{position:fixed;left:12px;right:12px;bottom:12px;z-index:8;background:#fff;color:#101014;border-radius:18px;padding:16px;display:grid;gap:12px;box-shadow:0 10px 40px #000a}#inst p{margin:0}#inst b{display:block;font-size:18px;margin-bottom:4px}#inst button{background:#101014;color:#fff}
+#drop{position:fixed;inset:12px;z-index:20;display:grid;place-items:center;border:3px dashed var(--a);border-radius:24px;background:#101014e6;font-size:28px;font-weight:900;pointer-events:none}
 #toast{position:fixed;left:50%;translate:-50% 0;bottom:290px;background:#fff;color:#101014;border-radius:14px;padding:12px 16px;font-weight:700;width:max-content;max-width:calc(100vw - 32px);z-index:9}
+@media(min-width:900px){#app{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) clamp(420px,36vw,620px);gap:12px 20px;padding:18px}#stage{grid-area:1/1/4/2;margin:0}#tr{grid-area:4/1}header{grid-area:1/2;padding:0}nav{grid-area:2/2;flex-wrap:wrap;padding:0}nav button{padding:0 12px}#panel{grid-area:3/2/5/3;height:auto;scrollbar-width:thin;scrollbar-color:var(--p2) transparent}.row{flex-wrap:wrap;padding-inline:7px}.row:has(>.th){display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.th{width:auto}.th canvas,.th.tall canvas{width:100%;height:auto}#toast{bottom:92px;left:calc((100vw - clamp(420px,36vw,620px))/2);max-width:min(560px,56vw)}.chips,.fld,.fine{padding-inline:4px}.wave{height:120px;margin-inline:4px}}
 </style>
 <dialog id="dlg" aria-labelledby="dh"><div id="opt"><h1 id="dh">Зберегти відео</h1><p>Скільки пісні</p><div class="seg" id="oLen"></div><p>Якість</p><div class="seg" id="oQ"></div><p>Плавність</p><div class="seg" id="oF"></div><p id="est"></p><div class="act"><button id="oX">Закрити</button><button id="oGo" class="main">Створити</button></div></div>
 <div id="run" hidden><h1 id="pc">0%</h1><div id="rbox"></div><div id="bar"><i></i></div><p>Не закривай програму й не гаси екран.</p><button id="rX" style="width:100%">Зупинити</button></div>
@@ -87,6 +89,7 @@ h1{font-size:26px;line-height:1.1;margin:0 0 14px}dialog p{margin:0 0 8px;color:
 <dialog id="ld" aria-labelledby="lh"><h1 id="lh">Слова пісні</h1><div class="two"><input id="lA" placeholder="Виконавець" aria-label="Виконавець" autocomplete="off"><input id="lT" placeholder="Назва" aria-label="Назва" autocomplete="off"></div><div class="two"><button id="lF">Знайти слова</button><label class="up">Файл .lrc, .txt<input class="file" id="lf" type="file" accept=".lrc,.txt,text/plain" aria-label="Файл зі словами"></label></div><p id="lm" role="status"></p><div id="hits"></div><textarea id="lx" aria-label="Слова" placeholder="Або встав текст сюди, кожна фраза з нового рядка. Короткі фрази виглядають найкраще."></textarea><div class="act" style="margin-top:12px"><button id="lX">Закрити</button><button id="lG" class="main">Готово</button></div></dialog>
 <div id="tap" hidden><p>Натискай у ту мить, коли починають співати цей рядок.</p><p id="tP"></p><div id="tN"></div><p id="tX"></p><button id="tB">Співають!</button><div class="two" style="margin:0"><button id="tU">Крок назад</button><button id="tE">Закінчити</button></div></div>
 <div id="inst" hidden><p><b>Постав «Пульс» як програму</b>Натисни «Поділитися» у Safari, потім «На екран „Додому“». Працюватиме й без інтернету.</p><button id="instX">Зрозуміло</button></div>
+<div id="drop" hidden>Відпусти файл тут</div>
 <div id="toast" role="status" hidden></div>
 <script type="importmap">{"imports":{"mediabunny":"./mediabunny.mjs"}}</script>
 <script src="engine.js"></script><script src="more.js"></script><script src="lyrics.js"></script><script src="extra.js"></script><script src="app.js"></script>
