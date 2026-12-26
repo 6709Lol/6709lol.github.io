@@ -1,6 +1,6 @@
 {
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'),NAT=window.Android;
-const DEF={shape:'mask',bg:'beast',pal:'ghost',own:'#ff5500',center:'text',text:'VL',icon:'skull',font:0,crown:true,anim:'shards',fx:['smoke','sparks','plus','frames','spec','timer','glint','shake','zoom','vig'],title:'',artist:'',tpos:'top',power:1,size:1,speed:1,smooth:.45,glow:1,dim:.45,fmt:'9:16',mat:'facet',det:1};
+const DEF={shape:'mask',bg:'beast',pal:'ghost',own:'#ff5500',center:'text',text:'VL',icon:'skull',font:0,crown:true,anim:'shards',fx:['smoke','sparks','plus','frames','spec','timer','glint','shake','zoom','vig'],title:'',artist:'',tpos:'top',power:1,size:1,speed:1,smooth:.45,glow:1,dim:.45,fmt:'9:16',mat:'facet',det:1,lyr:'off',deco:'winter',lf:-1,lsize:1,ly:.5};
 const PRE=[['Звір',{}],
 ['Кров',{pal:'blood',fx:['smoke','sparks','plus','spec','glint','shake','zoom','vig','rgb']}],
 ['Неон-ніч',{shape:'rays',bg:'grid',pal:'neon',crown:false,fx:['sparks','glint','zoom','scan','rgb'],anim:'pulse'}],
@@ -47,7 +47,26 @@ add('Шлейф','club','arc','black','toxic','echo zoom flash','jelly','outline
 add('Піксель','club','bars','grid','sunset','pixel zoom','pulse','flat',{font:8});
 add('Ніжність','calm','wings','bokeh','sakura','hearts petals fly zoom','breathe','flat',{center:'icon',icon:'heart'});
 ['dark','dark','neon','nature','space','dark','calm','nature','calm','neon','nature','space','space','calm','dark','neon','calm','space','club','space'].forEach((g,i)=>PRE[i][2]=g);
-const GRP={all:'Усі',dark:'Темні',neon:'Неон',space:'Космос',nature:'Природа',calm:'Ніжні',club:'Клуб',mine:'Мої'};let grp='all';
+const W=(n,lyr,bg,alt,pal,fx,o)=>PRE.push([n,{shape:'none',center:'none',crown:false,lyr,bg,alt,pal,fx:fx.split(' '),...o},'words']);
+W('Переписка','chat','photo','winter','chat','snow drift vig',{deco:'winter'});
+W('Закоханий чат','chat','photo','bokeh','sakura','hearts drift vig fly',{deco:'hearts'});
+W('Нічний чат','chat','photo','moon','violet','sparks drift vig comets',{deco:'night'});
+W('Весняний чат','chat','photo','fuji','candy','petals drift',{deco:'flowers'});
+W('Солодкий чат','chat','photo','bokeh','plum','drift confetti',{deco:'sweet'});
+W('Страшний чат','chat','photo','castle','toxic','smoke drift vig',{deco:'spooky'});
+W('Запітніле скло','fog','photo','winter','xmas','drift');
+W('Вивіска','neon','photo','city','neon','rain drift vig grain');
+W('Вирізки','notes','photo','comic','cyber','grain zoom vig');
+W('Сузір’я слів','stars','space','space','ice','comets sparks drift');
+W('Ліхтарики','lantern','photo','forest','lava','embers drift vig');
+W('Сповіщення','notif','photo','aura','violet','drift');
+W('Табло','flap','photo','city','gold','grain vig drift');
+W('Бульбашки','soap','photo','deep','sea','fly drift');
+W('Слова по колу','ring','photo','nebula','dawn','sparks zoom shake glint',{shape:'mask',center:'icon',icon:'heart'});
+W('Велике слово','big','photo','prism','xmas','zoom shake grain');
+W('Караоке','sub','photo','grid','cyber','zoom sparks',{shape:'bars'});
+W('Зимова казка','lantern','winter','winter','xmas','snow garland fly drift');
+const GRP={all:'Усі',words:'Зі словами',dark:'Темні',neon:'Неон',space:'Космос',nature:'Природа',calm:'Ніжні',club:'Клуб',mine:'Мої'};let grp='all';
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 let S={...DEF,...get('pulse',{})},mine=get('pulse-mine',[]);S.fx=S.fx.filter(k=>FX[k]);S.pid=S.cid=0;
 let sv;const keep=()=>{clearTimeout(sv);sv=setTimeout(()=>{const{photo,cphoto,pid,cid,...o}=S;put('pulse',o)},300)};
@@ -71,10 +90,28 @@ const dec=ab=>new Promise((ok,no)=>{const p=new(window.OfflineAudioContext||webk
 async function decode(f){try{return await dec(await f.arrayBuffer())}catch(e){const M=await import('./mediabunny.mjs'),input=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(f)}),output=new M.Output({format:new M.Mp4OutputFormat(),target:new M.BufferTarget()}),c=await M.Conversion.init({input,output,video:{discard:true},showWarnings:false});if(!c.isValid)throw e;await c.execute();return dec(output.target.buffer)}}
 async function open(f){
   const me=++job;stop();$('busy').hidden=false;$('song').textContent=f.name;await new Promise(r=>setTimeout(r,60));
-  try{const b=await decode(f);if(me!==job)return;const e=new Ear(b);ear=e;cut={a:0,b:e.dur,fi:true,fo:true};demo=false;name=f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ');pos=0;viz.hist=[];$('td').textContent=fmt(ear.dur);$('song').textContent=name;if(tab==='cut'||tab==='words')draw();play()}
+  try{const b=await decode(f);if(me!==job)return;const e=new Ear(b);ear=e;LY=null;cut={a:0,b:e.dur,fi:true,fo:true};demo=false;name=f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ');pos=0;viz.hist=[];LY=get('pulse-ly',{})[name]||null;reLy();if(S.lyr!=='off'&&!LY)toast('Додай слова пісні у вкладці «Слова»');$('td').textContent=fmt(ear.dur);$('song').textContent=name;if(['cut','words','lyr'].includes(tab))draw();play()}
   catch(e){console.warn(e);if(me!==job)return;$('song').textContent=name||'Обрати пісню';toast('Цей файл не відкрився. Спробуй mp3, m4a або wav.')}
   finally{if(me===job)$('busy').hidden=true}}
 $('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)open(f)};
+
+/* ---------- слова ---------- */
+let LY=null,lyT=[];const NET=NAT||!window.claude&&/^https?:$/.test(location.protocol);
+const reLy=()=>{lyT=LY?timeLy(LY.lines,LY.shift||0,ear.dur):demo?timeLy(DEMOLY.map((s,i)=>({s,t:.5+i*3.75})),0,ear.dur):[]};
+const saveLy=()=>{reLy();if(demo)return;const m=get('pulse-ly',{});delete m[name];if(LY)m[name]=LY;const k=Object.keys(m);while(k.length>25)delete m[k.shift()];put('pulse-ly',m)};
+const setLy=(text,o)=>{const p=parseLy(text);if(!p.lines.some(l=>l.s))return false;LY={text,shift:0,rough:!p.timed,lines:p.timed?p.lines:guess(p.lines,ear)};saveLy();if(S.lyr==='off')set({lyr:'chat'},false);tab='lyr';syncTabs();draw();return true};
+const flat=t=>(t||'').toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\p{N}]+/gu,' ').trim(),like=(a,b)=>{a=flat(a);b=flat(b);if(!a||!b)return 0;if(a===b)return 1;if(a.includes(b)||b.includes(a))return .8;const A=new Set(a.split(' ')),B=b.split(' ');return B.filter(x=>A.has(x)).length/Math.max(A.size,B.length)};
+async function lib(q){const c=new AbortController(),z=setTimeout(()=>c.abort(),12000);try{const r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams(q),{signal:c.signal});if(!r.ok)throw Error(r.status);const j=await r.json();return Array.isArray(j)?j:[]}finally{clearTimeout(z)}}
+let look1=0;async function find(){const T=$('lT').value.trim(),A=$('lA').value.trim(),me=++look1;$('hits').replaceChildren();if(!T){$('lm').textContent='Напиши назву пісні.';$('lT').focus();return}$('lm').textContent='Шукаю слова…';let all=[],bad=0,n=0;for(const q of[...(A?[{track_name:T,artist_name:A}]:[]),{q:(A+' '+T).trim()}]){n++;try{all.push(...await lib(q))}catch{bad++}if(me!==look1)return;if(all.length>3)break}
+  const seen=new Set(),L=all.filter(h=>h&&(h.syncedLyrics||h.plainLyrics)&&!seen.has(h.id)&&seen.add(h.id)).map(h=>({h,z:like(h.trackName,T)*3+(A?like(h.artistName,A)*2:0)-Math.min(60,Math.abs(h.duration-ear.dur))/20+(h.syncedLyrics?.6:0)})).sort((a,b)=>b.z-a.z).slice(0,5);if(!L.length){$('lm').textContent=bad===n?'Немає зв’язку з базою слів. Перевір інтернет.':'У базі цієї пісні немає. Встав текст сам.';return}$('lm').textContent='Обери свою пісню:';for(const{h}of L){const b=btn('',()=>{const near=Math.abs(h.duration-ear.dur)<4;$('lx').value=near&&h.syncedLyrics?h.syncedLyrics:h.plainLyrics||(h.syncedLyrics||'').replace(/\[[\d:.]+\]\s*/g,'');[...$('hits').children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('lm').textContent=near&&h.syncedLyrics?'Знайдено, слова вже стоять у такт. Натисни «Готово».':'Текст знайдено, але час в іншої версії не збігається. Після «Готово» натисни «Відмітити в такт».'});b.append(el('span','',(h.artistName||'')+' — '+(h.trackName||'')),el('small','',fmt(h.duration)+(h.syncedLyrics?', з часом':', лише текст')));$('hits').append(b)}}
+function openLy(){stop();const p=name.split(/\s+[-–—]\s+/);$('lT').value=S.title||(demo?'':p.length>1?p.slice(1).join(' - '):name);$('lA').value=S.artist||(p.length>1?p[0]:'');$('lx').value=LY?.text||'';$('lm').textContent='';$('hits').replaceChildren();$('lF').hidden=!NET;$('ld').showModal()}
+$('lF').onclick=find;$('lX').onclick=()=>$('ld').close();$('lG').onclick=()=>{if(demo){$('lm').textContent='Спершу обери свою пісню.';return}if(!setLy($('lx').value)){$('lm').textContent='Встав слова пісні або знайди їх.';return}$('ld').close();toast(LY.rough?'Слова стоять приблизно. Для точності натисни «Відмітити в такт».':'Готово, слова стоять у такт.')};
+$('lf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{t=new TextDecoder('windows-1251').decode(b)}$('lx').value=t;e.target.value=''};
+let tp=null;const tapShow=()=>{const L=tp.L;$('tP').textContent=L[tp.i-1]?.s||'';$('tN').textContent=L[tp.i]?.s||'';$('tX').textContent=L[tp.i+1]?.s||''};
+function tapStart(){const L=LY.lines.filter(l=>l.s).map(l=>({s:l.s,t:l.t+(LY.shift||0)}));tp={L,i:0,n:[]};$('tap').hidden=false;$('toast').hidden=true;tapShow();idle=false;tp.cut={...cut};cut.a=0;cut.b=ear.dur;stop();pos=0;play()}
+function tapEnd(){const k=tp.n.length;if(k){const d=tp.n[k-1]-tp.L[k-1].t;LY.lines=tp.L.map((l,i)=>({s:l.s,t:i<k?tp.n[i]:Math.max(tp.n[k-1]+(i-k+1)*.6,l.t+d)}));LY.shift=0;LY.rough=k<tp.L.length;saveLy()}cut=tp.cut;stop();$('tap').hidden=true;seek(Math.max(cut.a,Math.min(cut.b-1,(tp.n[0]||0)-1)));play();draw()}
+$('tB').addEventListener('pointerdown',e=>{e.preventDefault();if(!on){play();return}tp.n[tp.i]=Math.max(tp.i?tp.n[tp.i-1]+.1:0,now()-.12);tp.i++;tp.n.length=tp.i;if(tp.i>=tp.L.length)tapEnd();else tapShow()});
+$('tU').onclick=()=>{if(tp.i){tp.i--;const t=tp.n[tp.i];tp.n.length=tp.i;seek(Math.max(0,t-3));tapShow()}else seek(0);if(!on)play()};$('tE').onclick=tapEnd;
 
 /* ---------- перегляд ---------- */
 const cv=$('cv'),viz=new Viz(cv);let q=1,late=0,cnt=0,pv=0,exporting=false;
@@ -86,23 +123,23 @@ function frame(n){
   requestAnimationFrame(frame);if(exporting||!ear)return;const d=n-pv;pv=n;
   if(d<300&&!document.hidden){cnt++;if(d>34)late++;if(cnt>=80){if(late>50&&q>.45){q*=.8;size()}cnt=late=0}}
   if(idle&&!matchMedia('(prefers-reduced-motion:reduce)').matches){pos+=Math.min(d,100)/1000;if(pos>=cut.b)pos=cut.a} // до першого натискання анімація йде без звуку
-  const t=heard(),len=cut.b-cut.a,rt=Math.max(0,t-cut.a);viz.draw(S,ear.at(t,S),rt,{time:rt,prog:cl(rt/len)});
+  const t=heard(),len=cut.b-cut.a,rt=Math.max(0,t-cut.a);viz.draw(S,ear.at(t,S),rt,{time:rt,prog:cl(rt/len),abs:t,ly:lyT});
   if(!drag){const v=rt/len*1000;$('seek').value=v;$('seek').style.setProperty('--v',v/10+'%');const s=fmt(rt);if($('tc').textContent!==s)$('tc').textContent=s}
   const a=palette(S,t)[0],k=rg(a);if(k!==acc){acc=k;const st=document.documentElement.style;st.setProperty('--a',k);st.setProperty('--on',.3*a[0]+.59*a[1]+.11*a[2]>105?'#0c0c10':'#fff')}
 }
 $('play').onclick=()=>on?stop():play();cv.onclick=()=>{if($('app').classList.contains('full')){$('app').classList.remove('full');return}on?stop():play()};
 $('full').onclick=()=>{$('app').classList.add('full');if(!on)play();toast('Торкнись екрана, щоб повернути кнопки')};
 $('seek').oninput=e=>{drag=true;$('seek').style.setProperty('--v',e.target.value/10+'%');$('tc').textContent=fmt(e.target.value/1000*(cut.b-cut.a))};$('seek').onchange=e=>{drag=false;idle=false;seek(cut.a+e.target.value/1000*(cut.b-cut.a))};
-addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|BUTTON/.test(e.target.tagName)&&!$('dlg').open){e.preventDefault();on?stop():play()}if(e.key==='Escape')$('app').classList.remove('full')});
-window.appPause=()=>stop();window.appBack=()=>{if($('app').classList.contains('full')){$('app').classList.remove('full');return true}if($('dlg').open&&!exporting){closeDlg();return true}return exporting};
+addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|BUTTON/.test(e.target.tagName)&&!$('dlg').open&&!$('ld').open){e.preventDefault();on?stop():play()}if(e.key==='Escape')$('app').classList.remove('full')});
+window.appPause=()=>stop();window.appBack=()=>{if(!$('tap').hidden){tapEnd();return true}if($('ld').open){$('ld').close();return true}if($('app').classList.contains('full')){$('app').classList.remove('full');return true}if($('dlg').open&&!exporting){closeDlg();return true}return exporting};
 
 /* ---------- мініатюри ---------- */
-const tv=new Viz(mk(160,160));let tq=[];const fake=(()=>{const sp=Float32Array.from({length:64},(_,i)=>cl(.25+.6*Math.abs(Math.sin(i*.55+.8))*Math.exp(-i/50)+hs(i,2)*.18));return{sp,wv:Float32Array.from({length:256},(_,i)=>.32*Math.sin(i*.21)*Math.sin(i*.05+1)),b:.6,e:5}})();
-function thumb(c,s,w,h,o){c.width=w;c.height=h;tq.push(()=>{if(!c.isConnected)return;tv.cv.width=w;tv.cv.height=h;tv.hist=Array.from({length:9},(_,k)=>fake.sp.map((v,i)=>v*(1-.04*k)+(hs(i,k)-.5)*.1));tv.draw({...S,title:'',artist:'',...s,title:'',artist:'',det:.6},fake,6.2,{prog:.4,...o});c.getContext('2d').drawImage(tv.cv,0,0)})}
+const fakeLy=timeLy(DEMOLY.map((s,i)=>({s,t:i*1.9+.3})),0,30);const tv=new Viz(mk(160,160));let tq=[];const fake=(()=>{const sp=Float32Array.from({length:64},(_,i)=>cl(.25+.6*Math.abs(Math.sin(i*.55+.8))*Math.exp(-i/50)+hs(i,2)*.18));return{sp,wv:Float32Array.from({length:256},(_,i)=>.32*Math.sin(i*.21)*Math.sin(i*.05+1)),b:.6,e:5}})();
+function thumb(c,s,w,h,o){c.width=w;c.height=h;tq.push(()=>{if(!c.isConnected)return;tv.cv.width=w;tv.cv.height=h;tv.hist=Array.from({length:9},(_,k)=>fake.sp.map((v,i)=>v*(1-.04*k)+(hs(i,k)-.5)*.1));tv.draw({...S,title:'',artist:'',...s,title:'',artist:'',det:.6},fake,6.2,{prog:.4,abs:6.2,ly:fakeLy,...o});c.getContext('2d').drawImage(tv.cv,0,0)})}
 setInterval(()=>{if(tq.length&&!exporting)tq.shift()()},16);
 
 /* ---------- вкладки ---------- */
-const TABS={ready:'Готові',cut:'Обрізка',shape:'Форма',bg:'Фон',color:'Колір',center:'Центр',fx:'Ефекти',words:'Напис',move:'Рух',fmt:'Якість'};let tab='ready';
+const TABS={ready:'Готові',lyr:'Слова',cut:'Обрізка',shape:'Форма',bg:'Фон',color:'Колір',center:'Центр',fx:'Ефекти',words:'Напис',move:'Рух',fmt:'Якість'};let tab='ready';
 const P=$('panel'),btn=(x,f,p,c)=>{const b=el('button',c,x);b.type='button';b.onclick=f;if(p!=null)b.setAttribute('aria-pressed',!!p);return b};
 const set=(o,re=true)=>{Object.assign(S,o);if('fmt'in o||'det'in o){q=1;size()}keep();if(re)mark()};
 let mark=()=>{};
@@ -112,12 +149,12 @@ const slider=(x,k,a,b)=>{const l=el('label','sl',x),r=el('input');r.type='range'
 const loadPic=(f,k,id,extra)=>createImageBitmap(f).then(b=>{const z=Math.min(1,1280/Math.max(b.width,b.height)),c=mk(b.width*z,b.height*z);c.getContext('2d').drawImage(b,0,0,c.width,c.height);S[k]=c;S[id]++;put('pulse-'+k,c.toDataURL('image/jpeg',.8));set(extra);draw()}).catch(()=>toast('Це фото не відкрилося. Спробуй jpg або png.'));
 const up=(x,f)=>{const l=el('label','up',x),i=el('input','file');i.type='file';i.accept='image/*';i.setAttribute('aria-label',x);i.onchange=()=>{if(i.files[0])f(i.files[0]);i.value=''};l.append(i);return l};
 const row=(...a)=>{const r=el('div','row');r.append(...a);P.append(r);return r},chips=()=>{const r=el('div','chips');P.append(r);return r};
-const look=s=>{const o={};for(const k of['shape','bg','pal','own','crown','anim','mat','fx'])o[k]=k==='fx'?[...(s.fx||DEF.fx)]:s[k]??DEF[k];if(s.center)o.center=s.center;if(s.icon)o.icon=s.icon;if(s.font!=null)o.font=s.font;else if(S.center==='none')o.center='text';return o};
+const look=s=>{const o={};for(const k of['shape','bg','pal','own','crown','anim','mat','fx'])o[k]=k==='fx'?[...(s.fx||DEF.fx)]:s[k]??DEF[k];o.lyr=s.lyr||'off';if(s.deco)o.deco=s.deco;if(s.bg==='photo'&&!S.photo&&s.alt)o.bg=s.alt;if(s.center)o.center=s.center;if(s.icon)o.icon=s.icon;if(s.font!=null)o.font=s.font;else if(S.center==='none')o.center='text';if(!s.icon&&!s.center&&S.center==='icon'&&S.icon==='heart')o.center='text';return o};
 const PANEL={
  ready(){const f=row();for(const[k,x]of Object.entries(GRP)){if(k==='mine'&&!mine.length)continue;f.append(btn(x,()=>{grp=k;P.dataset.t='';draw()},grp===k))}f.append(btn('Зберегти мій',()=>{const{photo,cphoto,pid,cid,title,artist,fmt:_,...s}=S;mine.unshift({n:'Мій '+(mine.length+1),s:{...s,fx:[...s.fx]}});mine=mine.slice(0,20);put('pulse-mine',mine);grp='mine';P.dataset.t='';draw();toast('Стиль збережено у «Мої»')}));
   const r=row();const L0=grp==='mine'?mine.map((m,i)=>[m.n,m.s,i]):[...(grp==='all'?mine.map((m,i)=>[m.n,m.s,i]):[]),...PRE.filter(p=>grp==='all'||p[2]===grp).map(p=>[p[0],p[1]])];
   const bs=L0.map(([n,s,i])=>{const L=i==null?look(s):{...DEF,fmt:S.fmt,title:S.title,artist:S.artist,...s,fx:[...s.fx]},b=th(n,L,150,203,{},1);b.onclick=()=>{set({...L,fx:[...L.fx]});if(i!=null)toast('Щоб видалити свій стиль, тримай його довго')};if(i!=null){let z;b.onpointerdown=()=>z=setTimeout(()=>{mine.splice(i,1);put('pulse-mine',mine);if(!mine.length)grp='all';draw();toast('Стиль видалено')},900);b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearTimeout(z);b.oncontextmenu=e=>e.preventDefault()}r.append(b);return[b,L]});
-  mark=()=>bs.forEach(([b,L])=>b.setAttribute('aria-pressed',L.shape===S.shape&&L.bg===S.bg&&L.pal===S.pal&&L.fx.join()===S.fx.join()))},
+  mark=()=>bs.forEach(([b,L])=>b.setAttribute('aria-pressed',L.lyr===S.lyr&&L.shape===S.shape&&L.bg===S.bg&&L.pal===S.pal&&L.fx.join()===S.fx.join()))},
  cut(){const w=el('div','wave'),c=el('canvas');w.append(c);w.setAttribute('role','group');w.setAttribute('aria-label','Хвиля пісні');P.append(w);const info=el('p','hint');P.append(info);
   const pk=(()=>{const n=300,m=ear.m,z=m.length/n,o=[];for(let i=0;i<n;i++){let v=0;for(let j=Math.floor(i*z);j<(i+1)*z;j+=7)v=Math.max(v,Math.abs(m[j]));o.push(v)}const h=Math.max(...o,.01);return o.map(v=>v/h)})();
   const H=()=>cut.b-cut.a,show=()=>{info.textContent=`Від ${ft(cut.a)} до ${ft(cut.b)}, разом ${ft(H())}`;$('td').textContent=fmt(H())};
@@ -131,6 +168,10 @@ const PANEL={
   const fine=el('div','fine');for(const[k,x]of[['a','Початок'],['b','Кінець']]){const d=el('div'),t=el('span','',x),m=btn('−0,1',()=>step(k,-.1)),p=btn('+0,1',()=>step(k,.1));m.setAttribute('aria-label',x+' раніше');p.setAttribute('aria-label',x+' пізніше');d.append(t,m,p);fine.append(d)}P.append(fine);
   const r2=chips();for(const n of[15,30,60])if(ear.dur>n+1)r2.append(btn(`Найсильніші ${n} с`,()=>{const F=60,C=ear.B,k=n*F;let s=0,b=-1,x=0;const e=ear.E;for(let i=0;i<e.length;i++){s+=e[i];if(i>=k)s-=e[i-k];if(i>=k-1&&s>b){b=s;x=i-k+1}}idle=false;cut.a=x/F;cut.b=Math.min(ear.dur,x/F+n);ch();seek(cut.a);play()}));
   const fi=btn('Плавний початок',()=>{cut.fi=!cut.fi;fi.setAttribute('aria-pressed',cut.fi)},cut.fi),fo=btn('Плавний кінець',()=>{cut.fo=!cut.fo;fo.setAttribute('aria-pressed',cut.fo)},cut.fo);r2.append(fi,fo,btn('Уся пісня',()=>{cut.a=0;cut.b=ear.dur;ch()}),btn('Зберегти лише музику',()=>openDlg('audio')));mark=()=>{};show();paint()},
+ lyr(){const c=chips();if(demo)P.lastChild.before(el('p','hint','Зараз тут пробні слова. Обери пісню і додай свої.'));c.append(btn(LY?'Змінити слова':'Додати слова',openLy));if(LY)c.append(btn('Відмітити в такт',tapStart),btn('Раніше',()=>{LY.shift=(LY.shift||0)-.2;saveLy();toast('Зсув '+LY.shift.toFixed(1).replace('.',',')+' с')}),btn('Пізніше',()=>{LY.shift=(LY.shift||0)+.2;saveLy();toast('Зсув '+LY.shift.toFixed(1).replace('.',',')+' с')}));if(!LY)c.firstChild.className='hot';
+  const m=group(row(),'lyr',Object.entries(LYR),(k,x)=>th(x,{lyr:k,shape:k==='ring'?'mask':'none',center:'none',fx:[],lsize:1},135,182,{},1)),R=[...P.lastChild.children];R.forEach(b=>{const f=b.onclick;b.onclick=()=>{const w=S.lyr==='chat';f();if(w!==(S.lyr==='chat'))draw()}});
+  let m2=()=>{};if(S.lyr==='chat'){P.append(el('p','hint','Прикраси'));m2=group(chips(),'deco',Object.entries(DECO),(k,x)=>btn(x))}P.append(slider('Розмір слів','lsize',.6,1.6),slider('Висота','ly',0,1));const r=row();r.append(up(S.photo?'Замінити фото':'Своє фото на фон',f=>loadPic(f,'photo','pid',{bg:'photo'})));if(S.photo)P.append(slider('Затемнення','dim',0,.85));
+  const m3=group(row(),'lf',[[-1,'Свій для сцени'],...FONTS.map((x,k)=>[k,x[1]])],(k,x)=>{const b=btn(x);if(k>=0)b.style.font=fontOf(k,k===8?11:k===7?22:16);return b});mark=()=>{m();m2();m3()}},
  shape(){const m=group(row(),'shape',Object.entries(SHAPES),(k,x)=>th(x,{shape:k,bg:'black',fx:[],center:'none',size:['vinyl','hexa','flower','spiral','orbit','wings','pearls'].includes(k)?.85:1.15},160,160));P.append(slider('Розмір','size',.5,1.6),slider('Світіння','glow',0,1.6));mark=m},
  bg(){const m=group(row(),'bg',Object.entries(BGS),(k,x)=>th(x,{bg:k,fx:[]},120,162,{bgOnly:1},1));const r=el('div','row');r.append(up(S.photo?'Замінити фото':'Додати своє фото',f=>loadPic(f,'photo','pid',{bg:'photo'})));P.append(r);if(S.photo)P.append(slider('Затемнення','dim',0,.85));mark=m},
  color(){const r=row(),m=group(r,'pal',PALS,(k,x)=>{const b=el('button','sw'),i=el('i'),p=palette({pal:k,own:S.own},3);b.type='button';i.style.background=k==='rainbow'?'conic-gradient(#ff5757,#ffd257,#6bff70,#57d2ff,#a457ff,#ff5757)':`linear-gradient(135deg,${rg(p[0])} 45%,${rg(p[1])} 45% 75%,${rg(p[2])} 75%)`;b.append(i,x);return b});
@@ -146,9 +187,10 @@ const PANEL={
  fmt(){P.append(el('p','hint','Деталізація. На слабкому телефоні обери «Легка».'));const m1=group(chips(),'det',[[.6,'Легка'],[1,'Висока'],[1.7,'Ультра']],(k,x)=>btn(x));P.append(el('p','hint','Кадр'));const N={'9:16':'9:16 TikTok, Reels','1:1':'1:1 квадрат','4:5':'4:5 Instagram','16:9':'16:9 YouTube'},m2=group(chips(),'fmt',Object.keys(FMT).map(k=>[k,N[k]]),(k,x)=>btn(x));mark=()=>{m1();m2()}}
 };
 function draw(){tq=[];const x=P.querySelector('.row')?.scrollLeft||0,same=P.dataset.t===tab;P.dataset.t=tab;P.replaceChildren();PANEL[tab]();mark();if(same&&P.querySelector('.row'))P.querySelector('.row').scrollLeft=x;else P.scrollTop=0}
+const syncTabs=()=>[...$('tabs').children].forEach((c,i)=>c.setAttribute('aria-selected',Object.keys(TABS)[i]===tab));
 for(const[k,x]of Object.entries(TABS)){const b=btn(x,()=>{tab=k;[...$('tabs').children].forEach(c=>c.setAttribute('aria-selected',c===b));b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});draw()});b.setAttribute('role','tab');b.setAttribute('aria-selected',k===tab);$('tabs').append(b)}
 const any=a=>a[Math.floor(Math.random()*a.length)];
-$('dice').onclick=()=>{const k=Object.keys(FX).filter(x=>!['mirror','timer','cine','pixel','kaleido','echo','prog'].includes(x)).sort(()=>Math.random()-.5).slice(0,3+Math.floor(Math.random()*4));set({shape:any(Object.keys(SHAPES)),bg:any(Object.keys(BGS).filter(x=>x!=='photo'&&x!=='black')),mat:any(Object.keys(MATS)),pal:any(PALS.filter(p=>p[0]!=='own'))[0],font:Math.floor(Math.random()*FONTS.length),anim:any(Object.keys(ANIMS)),fx:[...k,'zoom','glint'].filter((x,i,a)=>a.indexOf(x)===i)});if(tab!=='ready')draw()};
+$('dice').onclick=()=>{const k=Object.keys(FX).filter(x=>!['mirror','timer','cine','pixel','kaleido','echo','prog'].includes(x)).sort(()=>Math.random()-.5).slice(0,3+Math.floor(Math.random()*4));const ws=S.lyr!=='off';set({...(ws?{lyr:any(Object.keys(LYR).filter(x=>x!=='off')),deco:any(Object.keys(DECO))}:{}),shape:ws&&Math.random()<.6?'none':any(Object.keys(SHAPES).filter(x=>x!=='none')),bg:any(Object.keys(BGS).filter(x=>x!=='photo'&&x!=='black')),mat:any(Object.keys(MATS)),pal:any(PALS.filter(p=>p[0]!=='own'))[0],font:Math.floor(Math.random()*FONTS.length),anim:any(Object.keys(ANIMS)),fx:[...k,'zoom','glint'].filter((x,i,a)=>a.indexOf(x)===i)});if(tab!=='ready')draw()};
 
 /* ---------- відео ---------- */
 let kind='video';const V={len:0,q:720,fps:30};let cancel=false,blob=null,url='',saver=null;
@@ -174,7 +216,7 @@ async function record(){
   if(vs)out.addVideoTrack(vs,{frameRate:fps});out.addAudioTrack(as);await out.start();
   const B=ear.buf,sr=B.sampleRate,nc=Math.min(2,B.numberOfChannels),end=Math.floor(b*sr),st=Math.floor(a*sr);let ap=st,ui=0;const len=b-a,fi=a>.05&&cut.fi?.6:.01,fo=b<ear.dur-.05&&cut.fo?1.2:.03;
   const sound=async to=>{while(ap<to){const m=Math.min(sr,end-ap);if(m<=0)return;const x=new AudioBuffer({length:m,numberOfChannels:nc,sampleRate:sr});for(let q=0;q<nc;q++){const s=B.getChannelData(q).slice(ap,ap+m);for(let i=0;i<m;i++){const t=(ap-st+i)/sr;if(t<fi)s[i]*=t/fi;if(t>len-fo)s[i]*=Math.max(0,(len-t)/fo)}x.copyToChannel(s,q)}ap+=m;await as.add(x)}};
-  try{if(!au)for(let i=0;i<n;i++){if(cancel)throw Error('cancel');const t=i/fps;if(st+t*sr>=ap)await sound(ap+1);z.draw(S,e.at(a+t,S),a-cut.a+t,{time:a-cut.a+t,prog:t/len,fade:Math.min(1,t/.5,(len-t)/.7)});await vs.add(t,1/fps);
+  try{if(!au)for(let i=0;i<n;i++){if(cancel)throw Error('cancel');const t=i/fps;if(st+t*sr>=ap)await sound(ap+1);z.draw(S,e.at(a+t,S),a-cut.a+t,{time:a-cut.a+t,prog:t/len,abs:a+t,ly:lyT,fade:Math.min(1,t/.5,(len-t)/.7)});await vs.add(t,1/fps);
       const p=performance.now();if(p-ui>150){ui=p;const v=Math.floor(i/n*100);$('pc').textContent=v+'%';$('bar').firstChild.style.width=v+'%';await new Promise(r=>setTimeout(r))}}
     await sound(end);await out.finalize()}catch(x){await out.cancel().catch(()=>{});NAT?.abort();throw x}
   if(NAT){const r=NAT[au?'endAudio':'end']((name||'puls').replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,50)||'puls');if(!r.startsWith('ok'))throw Error('disk');return null}
@@ -198,6 +240,6 @@ $('instX').onclick=()=>{$('inst').hidden=true;put('pulse-inst',1)};
 /* ---------- старт ---------- */
 const back=(k,id)=>{const d=get('pulse-'+k,null);if(!d)return;const i=new Image();i.onload=()=>{S[k]=i;S[id]++};i.src=d};back('photo','pid');back('cphoto','cid');
 Promise.all(FONTS.map((f,i)=>document.fonts.load(fontOf(i,40),'ПриVL'))).then(()=>{fontsAt++;if(tab==='ready')draw()},()=>{});
-icon();size();ear=new Ear(synth());cut.b=ear.dur;pos=5;$('td').textContent=fmt(ear.dur);draw();requestAnimationFrame(frame);
-window.__p={S,set,open,get ear(){return ear},get cut(){return cut},PRE,viz,V,record,look,PRE,setExp(v){exporting=v}};
+icon();size();ear=new Ear(synth());cut.b=ear.dur;pos=5;reLy();$('td').textContent=fmt(ear.dur);draw();requestAnimationFrame(frame);
+window.__p={S,set,open,get ear(){return ear},get cut(){return cut},get lyT(){return lyT},get LY(){return LY},setLy,PRE,viz,V,record,look,PRE,setExp(v){exporting=v}};
 }
