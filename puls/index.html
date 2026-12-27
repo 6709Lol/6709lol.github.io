@@ -24,6 +24,7 @@ header{display:flex;gap:8px;padding:0 12px}
 #pick:focus-within{outline:3px solid var(--a)}#pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .file{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
 .ic{width:48px;height:48px;padding:0;display:grid;place-items:center;flex:none}
+#live{min-height:48px;display:flex;align-items:center;gap:8px;padding:0 14px}#live i{width:10px;height:10px;border-radius:50%;background:#ff4d4d}#live[aria-pressed=true]{background:#ff4d4d;color:#fff}#live[aria-pressed=true] i{background:#fff;animation:lv 1s infinite alternate}@keyframes lv{to{opacity:.3}}.live #seek{pointer-events:none}.live #go{opacity:.5}
 #go{background:var(--a);color:var(--on);min-height:48px}
 #stage{position:relative;display:grid;place-items:center;overflow:hidden;margin:0 12px}
 #cv{max-width:100%;max-height:100%;border-radius:16px;display:block;background:#000;cursor:pointer}
@@ -40,6 +41,7 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:var(
 </style>
 <main id="app">
 <header><label id="pick"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/></svg><span id="song">Обрати пісню</span><input class="file" id="file" type="file" accept="audio/*,video/*,.mp3,.m4a,.wav,.ogg,.flac" aria-label="Обрати пісню"></label>
+<button id="live" hidden aria-pressed="false" title="Слухати музику, яка грає: Spotify, YouTube, що завгодно"><i></i><span>Наживо</span></button>
 <button class="ic" id="dice" aria-label="Випадковий стиль"><svg viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01" stroke-width="2.800"/></svg></button>
 <button id="go">Відео</button></header>
 <section id="stage"><canvas id="cv" width="405" height="720" aria-label="Анімація під музику. Натисни, щоб грати або зупинити"></canvas><div id="busy" role="status" hidden>Слухаю пісню…</div><div id="ear" role="status" hidden><span></span><button id="earX">Стоп</button></div></section>
@@ -75,6 +77,7 @@ h1{font-size:26px;line-height:1.1;margin:0 0 14px}dialog p{margin:0 0 8px;color:
 #inst{position:fixed;left:12px;right:12px;bottom:12px;z-index:8;background:#fff;color:#101014;border-radius:18px;padding:16px;display:grid;gap:12px;box-shadow:0 10px 40px #000a}#inst p{margin:0}#inst b{display:block;font-size:18px;margin-bottom:4px}#inst button{background:#101014;color:#fff}
 #drop{position:fixed;inset:12px;z-index:20;display:grid;place-items:center;border:3px dashed var(--a);border-radius:24px;background:#101014e6;font-size:28px;font-weight:900;pointer-events:none}
 #toast{position:fixed;left:50%;translate:-50% 0;bottom:290px;background:#fff;color:#101014;border-radius:14px;padding:12px 16px;font-weight:700;width:max-content;max-width:calc(100vw - 32px);z-index:9}
+@media(max-width:899px){#live{width:48px;padding:0;justify-content:center;flex:none}#live span{position:absolute;opacity:0;pointer-events:none}#live i{width:16px;height:16px;box-shadow:0 0 0 4px var(--p2),0 0 0 6px #ff4d4d}#live[aria-pressed=true] i{box-shadow:none}}
 @media(min-width:900px){#app{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) clamp(420px,36vw,620px);gap:12px 20px;padding:18px}#stage{grid-area:1/1/4/2;margin:0}#tr{grid-area:4/1}header{grid-area:1/2;padding:0}nav{grid-area:2/2;flex-wrap:wrap;padding:0}nav button{padding:0 12px}#panel{grid-area:3/2/5/3;height:auto;scrollbar-width:thin;scrollbar-color:var(--p2) transparent}.row{flex-wrap:wrap;padding-inline:7px}.row:has(>.th){display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.th{width:auto}.th canvas,.th.tall canvas{width:100%;height:auto}#toast{bottom:92px;left:calc((100vw - clamp(420px,36vw,620px))/2);max-width:min(560px,56vw)}.chips,.fld,.fine{padding-inline:4px}.wave{height:120px;margin-inline:4px}}
 </style>
 <dialog id="dlg" aria-labelledby="dh"><div id="opt"><h1 id="dh">Зберегти відео</h1><p>Скільки пісні</p><div class="seg" id="oLen"></div><p>Якість</p><div class="seg" id="oQ"></div><p>Плавність</p><div class="seg" id="oF"></div><p id="est"></p><div class="act"><button id="oX">Закрити</button><button id="oGo" class="main">Створити</button></div></div>
@@ -92,5 +95,5 @@ h1{font-size:26px;line-height:1.1;margin:0 0 14px}dialog p{margin:0 0 8px;color:
 <div id="drop" hidden>Відпусти файл тут</div>
 <div id="toast" role="status" hidden></div>
 <script type="importmap">{"imports":{"mediabunny":"./mediabunny.mjs"}}</script>
-<script src="engine.js"></script><script src="more.js"></script><script src="lyrics.js"></script><script src="extra.js"></script><script src="app.js"></script>
+<script src="engine.js"></script><script src="live.js"></script><script src="more.js"></script><script src="lyrics.js"></script><script src="extra.js"></script><script src="app.js"></script>
 </body></html>
