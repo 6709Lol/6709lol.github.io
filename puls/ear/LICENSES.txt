@@ -1,3 +1,4 @@
 voice.onnx: Spleeter 2 stems, Deezer, MIT License (conversion: k2-fsa/sherpa-onnx)
 enc.onnx, dec.onnx, join.onnx, tokens.txt: Zipformer-ru small, Alpha Cephei (Vosk), Apache License 2.0
 ort.js, ort.wasm: ONNX Runtime Web 1.23.0, Microsoft, MIT License
+uk/*: NVIDIA NeMo stt_multilingual_fastconformer_hybrid_large_pc (be de en es fr hr it pl ru uk), CC BY 4.0, https://catalog.ngc.nvidia.com/orgs/nvidia/teams/nemo/models/stt_multilingual_fastconformer_hybrid_large_pc ; exported to ONNX and quantized to int8 by k2-fsa/sherpa-onnx, split into parts here
