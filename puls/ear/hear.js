@@ -1,20 +1,21 @@
 // Worker: hears songs in 25 languages, Ukrainian first. Voice separation (Spleeter, MIT) -> NVIDIA Parakeet TDT 0.6B v3
 // (CC-BY-4.0, ONNX export by k2-fsa/sherpa-onnx, here packed to 4 bits and cut into eight pieces that run one after another,
-// so only one piece is in memory at a time) -> words with times, or known lyrics laid over what was heard.
+// so only one piece is in memory at a time); Russian songs go to GigaAM v3 (MIT, same packing) -> words with times, or known lyrics laid over what was heard.
 import * as ort from './ort.js';
 const say=(stage,p)=>postMessage({stage,p});
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const G=[[25000000,25000000,4109434],[25000000,22558084],[25000000,22558088],[25000000,22559323],[25000000,22559943],[25000000,22559943],[25000000,22559943],[25000000,22560005]],ONE={d:[11845274],j:[6355277]},ABC='abc',nm=(n,i)=>'big/'+n+ABC[i]+'.onnx';
-const FILES=[...G.flatMap((a,g)=>a.map((z,i)=>[nm('g'+g,i),z])),['big/da.onnx',ONE.d[0]],['big/ja.onnx',ONE.j[0]]],SIZE=FILES.reduce((a,f)=>a+f[1],0);
+const RU=[[25000000,25000000,6804523],[25000000,18060785],[25000000,18189517]],list=(p,a)=>a.flatMap((z,g)=>z.map((n,i)=>[nm(p+g,i),n])),size=l=>l.reduce((a,f)=>a+f[1],0);
+const BIG=[...list('g',G),['big/da.onnx',ONE.d[0]],['big/ja.onnx',ONE.j[0]]],RUS=list('r',RU);
 async function get(url,done=()=>{},total=0){const r=await fetch(new URL(url,import.meta.url));if(!r.ok)throw Error('fetch '+url+' '+r.status);if(!r.body||!total){const b=new Uint8Array(await r.arrayBuffer());done(b.length);return b}const rd=r.body.getReader(),out=new Uint8Array(total);let n=0;for(;;){const{value,done:d}=await rd.read();if(d)break;if(n+value.length>total)throw Error('size '+url);out.set(value,n);n+=value.length;done(value.length)}if(n!==total)throw Error('size '+url);return out}
 /* the big model stays on the device: every finished part is kept, so a broken download goes on from where it stopped */
-let store=null,base='',quiet=false;
-async function fill(remote){
+let store=null,base='',quiet=false,full=false;
+async function fill(remote,FILES,tag){const SIZE=size(FILES);
   base=remote||new URL('.',import.meta.url).href;
-  if(base.startsWith('app:')){/* PC: the shell keeps the parts on disk */quiet=true;const have=new Set(await(await fetch(base+'big/have')).json()),miss=FILES.filter(([f])=>!have.has(f.slice(4)));let n=SIZE-miss.reduce((a,f)=>a+f[1],0);for(const[f,z]of miss){say('model',n/SIZE);for(let k=0;;k++)try{await get(base+f,()=>{},z);break}catch(e){if(k>2)throw e}n+=z}return}
+  if(base.startsWith('app:')){/* PC: the shell keeps the parts on disk */quiet=true;const have=new Set(await(await fetch(base+'big/have')).json()),miss=FILES.filter(([f])=>!have.has(f.slice(4)));let n=SIZE-miss.reduce((a,f)=>a+f[1],0);for(const[f,z]of miss){say(tag,n/SIZE);for(let k=0;;k++)try{await get(base+f,()=>{},z);break}catch(e){if(k>2)throw e}n+=z}return}
   try{store=await caches.open('puls-ear-big1');caches.delete('puls-ear-uk1')}catch{store=null}
   let n=0;const todo=[];if(store)for(const[f,z]of FILES)if(await store.match(base+f))n+=z;else todo.push([f,z]);if(!store)return;if(!todo.length)return;
-  say('model',n/SIZE);for(const[f,z]of todo){const n0=n;for(let k=0;;k++)try{n=n0;const b=await get(base+f,q=>{n+=q;say('model',n/SIZE)},z);try{await store.put(base+f,new Response(b))}catch{store=null;return}break}catch(e){if(k>2)throw e;await new Promise(r=>setTimeout(r,1500*(k+1)))}}}
+  say(tag,n/SIZE);for(const[f,z]of todo){const n0=n;for(let k=0;;k++)try{n=n0;const b=await get(base+f,q=>{n+=q;say(tag,n/SIZE)},z);try{await store.put(base+f,new Response(b))}catch{/* no room left: the rest is fetched as it is needed */full=true;return}break}catch(e){if(k>2)throw e;await new Promise(r=>setTimeout(r,1500*(k+1)))}}}
 async function part(f,z,done){const r=store&&await store.match(base+f);if(r){const b=new Uint8Array(await r.arrayBuffer());if(b.length===z)return b;await store.delete(base+f)}return get(base+f,done,z)}
 async function whole(n,sizes,done){const o=new Uint8Array(sizes.reduce((a,b)=>a+b,0));let at=0;for(let i=0;i<sizes.length;i++){o.set(await part(nm(n,i),sizes[i],done),at);at+=sizes[i]}return o}
 /* ---- FFT ---- */
@@ -59,33 +60,44 @@ function mel(x){const T=Math.floor(x.length/160)+1,fft=FFT(512),win=new Float32A
   for(let t=0;t<T;t++){const s=t*160-256;im.fill(0);for(let i=0;i<512;i++){const q=s+i;re[i]=q>=0&&q<x.length?(x[q]-(q?.97*x[q-1]:0))*win[i]:0}fft(re,im);for(let m=0;m<128;m++){let e=0;const w=MEL[m];for(let j=0;j<w.length;j+=2){const k=w[j];e+=w[j+1]*(re[k]*re[k]+im[k]*im[k])}o[m*T+t]=Math.log(e+5.9604645e-8)}}
   for(let m=0;m<128;m++){let a=0,b=0;const r=o.subarray(m*T,m*T+T);for(const v of r)a+=v;a/=T;for(const v of r)b+=(v-a)**2;b=Math.sqrt(b/Math.max(1,T-1))+1e-5;for(let t=0;t<T;t++)r[t]=(r[t]-a)/b}return[o,T]}
 
+/* ---- the same for GigaAM: 64 bands, plain log energy ---- */
+const MEL64=(()=>{const m=h=>1127*Math.log(1+h/700),top=m(8000)/65,o=[];for(let i=0;i<64;i++){const w=[];for(let k=0;k<200;k++){const h=m(k*40)/top-i,v=Math.min(h,2-h);if(v>0)w.push(k,v)}o.push(w)}return o})();
+function mel64(x){const T=Math.floor((x.length-400)/160)+1,o=new Float32Array(64*T),c=new Float32Array(200*201),q=new Float32Array(200*201),w=new Float32Array(400),P=new Float32Array(200),a=new Float32Array(201),b=new Float32Array(201);for(let k=0;k<200;k++)for(let n=0;n<=200;n++){c[k*201+n]=Math.cos(2*Math.PI*(k*n%400)/400);q[k*201+n]=Math.sin(2*Math.PI*(k*n%400)/400)}for(let i=0;i<400;i++)w[i]=.5-.5*Math.cos(2*Math.PI*i/400);
+  for(let t=0;t<T;t++){const s=t*160;for(let n=1;n<200;n++){const u=x[s+n]*w[n],v=x[s+400-n]*w[400-n];a[n]=u+v;b[n]=u-v}a[200]=x[s+200]*w[200];for(let k=0;k<200;k++){let e=0,f=0;const r=k*201;for(let n=1;n<=200;n++){e+=a[n]*c[r+n];f+=b[n]*q[r+n]}P[k]=e*e+f*f}for(let m=0;m<64;m++){let e=0;const z=MEL64[m];for(let j=0;j<z.length;j+=2)e+=z[j+1]*P[z[j]];o[m*T+t]=Math.log(Math.max(e,1.1920929e-7))}}return[o,T]}
 /* ---- languages ---- */
 const AB={uk:'абвгґдеєжзиіїйклмнопрстуфхцчшщьюя',ru:'абвгдеёжзийклмнопрстуфхцчшщъыьэюя',de:'abcdefghijklmnopqrstuvwxyzäöüß',en:'abcdefghijklmnopqrstuvwxyz',pl:'abcdefghijklmnopqrstuvwxyząćęłńóśźż'};
-const guess=t=>{t=t.toLowerCase();const n=re=>(t.match(re)||[]).length;const u=n(/[іїєґ]/g),r=n(/[ыэъё]/g);if(u||r)return u>r?'uk':'ru';if(n(/[а-я]/g)>20)return'uk';if(n(/[ąęłżźśćń]/g)>2)return'pl';if(n(/ß/g)||n(/[äöü]/g)>2||n(/\b(ich|und|nicht|der|die|das|ist)\b/g)>2)return'de';if(n(/\b(the|you|and|my|me|is|it)\b/g)>3)return'en';return''};
+const guess=t=>{t=t.toLowerCase();const n=re=>(t.match(re)||[]).length;const u=n(/[іїєґ]/g),r=n(/[ыэъё]/g);if(u||r)return u>r?'uk':'ru';if(n(/[а-я]/g)>20)return'ru';if(n(/[ąęłżźśćń]/g)>2)return'pl';if(n(/ß/g)||n(/[äöü]/g)>2||n(/\b(ich|und|nicht|der|die|das|ist)\b/g)>2)return'de';if(n(/\b(the|you|and|my|me|is|it)\b/g)>3)return'en';return''};
 const BL=8192,flat=w=>w.toLowerCase().replace(/ё/g,'е').replace(/ґ/g,'г').replace(/[^\p{L}\p{N}]/gu,''),syl=w=>(w.match(/[аеёиоуыэюяіїєaeiouyäöüąęó]/gi)||[]).length||1;
-onmessage=async({data:{L,R,lines,lang,remote}})=>{try{
+onmessage=async({data:{L,R,lines,lang,remote,soft}})=>{try{
   const F={'ort.wasm':11815498,'voice.onnx':26238864},sum=11815498+26238864;let got=0;const load=n=>get(n,k=>{got+=k;say('load',Math.min(1,got/sum))},F[n]);
-  ort.env.wasm.numThreads=self.crossOriginIsolated&&!/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?Math.min(6,Math.max(1,Math.ceil((navigator.hardwareConcurrency||2)*.6))):1;ort.env.wasm.wasmBinary=await load('ort.wasm');const vb=await load('voice.onnx'),TK=JSON.parse(new TextDecoder().decode(await get('big/tokens.json')));
-  await fill(remote);const O={executionProviders:['wasm'],graphOptimizationLevel:'all',enableCpuMemArena:false,},open=b=>ort.InferenceSession.create(b,O);
+  ort.env.wasm.numThreads=self.crossOriginIsolated&&!/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?Math.min(6,Math.max(1,Math.ceil((navigator.hardwareConcurrency||2)*.6))):1;ort.env.wasm.wasmBinary=await load('ort.wasm');const vb=await load('voice.onnx')
+  const O={executionProviders:['wasm'],graphOptimizationLevel:'all',enableCpuMemArena:false,},open=b=>ort.InferenceSession.create(b,O);
   let s=await open(vb);const[g,v]=await separate(L,R,s);await s.release();
   /* pieces of up to 26 s, cut where the voice is quietest */
   const n16=g.length,cut=[0],Q=1600,en=new Float32Array(Math.ceil(n16/Q)+1);for(let i=0;i<n16;i++)en[i/Q|0]+=v[i]*v[i];
   while(n16-cut.at(-1)>26*16000){const a=cut.at(-1);let b=1/0,at=a+26*16000;for(let k=Math.ceil((a+15*16000)/Q);k<(a+25.5*16000)/Q;k++){const e=en[k-1]+en[k]*2+en[k+1];if(e<b){b=e;at=k*Q+Q/2}}cut.push(at)}cut.push(n16);
-  const pk=[...en].sort((a,b)=>b-a)[Math.floor(en.length*.05)]||1e-9,S=[];for(let i=0;i+1<cut.length;i++){const a=cut[i],b=cut[i+1];if(b-a<4800)continue;const[m,T]=mel(g.subarray(a,b));S.push({t:a/16000,x:{audio_signal:new ort.Tensor('float32',m,[1,128,T]),length:new ort.Tensor('int64',BigInt64Array.of(BigInt(T)),[1])}})}
-  let done=0;const all=SIZE;const net=store||quiet?()=>{}:q=>{done+=q;say('model',Math.min(1,done/all))};
-  for(let k=0;k<G.length;k++){let b=await whole('g'+k,G[k],net);s=await open(b);b=null;
-    for(let i=0;i<S.length;i++){const q=S[i],inp={};for(const n of s.inputNames)inp[n]=q.x[n];const r=await s.run(inp);for(const n of s.outputNames)q.x[n]=r[n];say('listen',(k+(i+1)/S.length)/G.length*.88)}
-    await s.release()}
-  const D=await open(await whole('d',ONE.d,net)),J=await open(await whole('j',ONE.j,net));
-  const mask=l=>{const a=AB[l];if(!a)return null;const ok=new Set(a+a.toUpperCase()+"▁'’-.,?! ");return Uint8Array.from(TK,(t,i)=>i===BL||[...t].every(c=>ok.has(c))?1:0)},i32=(a,d)=>new ort.Tensor('int32',Int32Array.from(a),d);
+  const pk=[...en].sort((a,b)=>b-a)[Math.floor(en.length*.05)]||1e-9,S=[];for(let i=0;i+1<cut.length;i++)if(cut[i+1]-cut[i]>=4800)S.push([cut[i],cut[i+1]]);
+  const table=async f=>JSON.parse(new TextDecoder().decode(await get('big/'+f))),stream=(L,tag)=>{let d=0;const z=size(L);return store&&!full||quiet?()=>{}:q=>{d+=q;say(tag,Math.min(1,d/z))}};
+  /* the encoder, piece by piece, over all parts of the song */
+  const encode=async(X,pre,sizes,net,p0,p1)=>{for(let k=0;k<sizes.length;k++){let b=await whole(pre+k,sizes[k],net);const m=await open(b);b=null;for(let i=0;i<X.length;i++){const q=X[i],inp={};for(const n of m.inputNames)inp[n]=q[n];const r=await m.run(inp);for(const n of m.outputNames)q[n]=r[n];say('listen',p0+(p1-p0)*(k+(i+1)/X.length)/sizes.length)}await m.release()}};
+  const len=T=>new ort.Tensor('int64',BigInt64Array.of(BigInt(T)),[1]);
+  const russian=async p0=>{await fill(remote,RUS,'rus');const TK=await table('ru.json'),X=S.map(([a,b])=>{const[f,T]=mel64(g.subarray(a,b));return{t:a/16000,features:new ort.Tensor('float32',f,[1,64,T]),feature_lengths:len(T)}}),out=[];await encode(X,'r',RU,stream(RUS,'rus'),p0,1);
+    for(const q of X){const[,T,K]=q.log_probs.dims,d=q.log_probs.data;let last=-1;for(let t=0;t<T;t++){let y=0;for(let k=1;k<K;k++)if(d[t*K+k]>d[t*K+y])y=k;if(y!==last&&y!==K-1&&TK[y][0]!=='<')out.push({t:q.t+t*.04,s:TK[y]});last=y}}return out};
+  const many=async(l0,probe)=>{await fill(remote,BIG,'model');const TK=await table('tokens.json'),net=stream(BIG,'model'),X=S.map(([a,b])=>{const[f,T]=mel(g.subarray(a,b));return{t:a/16000,audio_signal:new ort.Tensor('float32',f,[1,128,T]),length:len(T)}});
+  const mask=l=>{const a=AB[l];if(!a)return null;const ok=new Set(a+a.toUpperCase()+"▁'’-.,?! ");return Uint8Array.from(TK,(t,i)=>i===BL||[...t].every(c=>ok.has(c))||l==='ru'&&t==='<unk>'?1:0)},i32=(a,d)=>new ort.Tensor('int32',Int32Array.from(a),d);
+  let D,J;const heads=async()=>{D=await open(await whole('d',ONE.d,net));J=await open(await whole('j',ONE.j,net))},off=async()=>{await D.release();await J.release()};
   const pred=async(y,st)=>{const r=await D.run({targets:i32([y],[1,1]),target_length:i32([1],[1]),'states.1':st[0],'onnx::Slice_3':st[1]});return[r.outputs,[r.states,r['162']]]},z0=()=>new ort.Tensor('float32',new Float32Array(1280),[2,1,640]);
-  const hear=async(l,p0)=>{const mk=mask(l),out=[];for(let i=0;i<S.length;i++){const H=S[i].x.outputs,T=H.dims[2],h=H.data;let[d,st]=await pred(BL,[z0(),z0()]),t=0,n=0;
+  const hear=async(X,l,p0)=>{const mk=mask(l),out=[];for(let i=0;i<X.length;i++){const H=X[i].outputs,T=H.dims[2],h=H.data;let[d,st]=await pred(BL,[z0(),z0()]),t=0,n=0;
       while(t<T){const f=new Float32Array(1024);for(let c=0;c<1024;c++)f[c]=h[c*T+t];const o=(await J.run({encoder_outputs:new ort.Tensor('float32',f,[1,1024,1]),decoder_outputs:d})).outputs.data;let y=BL,m=o[BL]-.7;for(let c=0;c<BL;c++)if(o[c]>m&&(!mk||mk[c])){m=o[c];y=c}let k=0;for(let c=1;c<5;c++)if(o[8193+c]>o[8193+k])k=c;
-        if(y!==BL){if(TK[y][0]!=='<')out.push({t:S[i].t+t*.08,s:TK[y]});[d,st]=await pred(y,st);n++}else if(!k)k=1;if(n>8&&!k)k=1;if(k)n=0;t+=k}
-      say('listen',p0+(1-p0)*(i+1)/S.length)}return out};
-  let l0=lang||(lines.length?guess(lines.join('\n')):''),tk=await hear(l0,.88);if(!l0){l0=guess(tk.map(z=>z.s).join('').replace(/▁/g,' '));if(l0==='uk'||l0==='ru')tk=await hear(l0,.94)}
-  await D.release();await J.release();
-  const words=[];for(const{t,s}of tk){const p=/^[.,?!…:;]+$/.test(s);if(!p&&(s[0]==='▁'||!words.length)){if(s==='▁'){words.push({t,e:t,s:''});continue}words.push({t,e:t,s:s.replace(/▁/g,'')})}else if(words.length){const w=words.at(-1);if(!w.s)w.t=t;w.s+=s;if(!p)w.e=t}}
+        if(y!==BL){const w=l==='ru'&&TK[y]==='<unk>'?'ё':TK[y];if(w[0]!=='<')out.push({t:X[i].t+t*.08,s:w});[d,st]=await pred(y,st);n++}else if(!k)k=1;if(n>8&&!k)k=1;if(k)n=0;t+=k}
+      say('listen',p0+(1-p0)*(i+1)/X.length)}return out},read=k=>guess(k.map(z=>z.s).join('').replace(/▁/g,' '));
+    /* which language? the part with most voice tells: Russian then goes to its own model */
+    let first=-1;if(probe){const e=S.map(([a,b])=>{let z=0;for(let k=a/Q|0;k<b/Q;k++)z+=en[k]>pk*.05?1:0;return z});first=e.indexOf(Math.max(...e));await encode([X[first]],'g',G,net,0,S.length>1?.2:.88);await heads();const l=read(await hear([X[first]],'',S.length>1?.2:.88));await off();if(l==='ru'&&!soft)return'ru';l0=l}
+    const rest=X.filter((_,i)=>i!==first);if(rest.length)await encode(rest,'g',G,net,first<0?0:.22,.88);await heads();let out=await hear(X,l0,.88);if(!l0&&(l0=read(out)))out=await hear(X,l0,.94);await off();lang0=l0;return out};
+  let lang0=lang||(lines.length?guess(lines.join('\n')):''),tk;if(!S.length)throw Error('no voice');
+  if(lang0==='ru')tk=await russian(0);else{tk=await many(lang0,!lang0);if(tk==='ru'){lang0='ru';tk=await russian(.1)}}const l0=lang0;
+  const words=[];for(const{t,s}of tk){const p=/^[.,?!…:;]+$/.test(s);if(!p&&(s[0]==='▁'||!words.length)){if(s==='▁'){words.push({t,e:t,s:''});continue}words.push({t,e:t,s:s.replace(/▁/g,'')})}else if(words.length){const w=words.at(-1);if(!w.s)w.t=t;/* the first letter of a song is often heard too early, sometimes twice */if(!p&&w.s.length<3&&t-w.e>1.2){if(w.s.toLowerCase()===s.toLowerCase())w.s='';w.t=t}w.s+=s;if(!p)w.e=t}}
+  for(let i=0;i+1<words.length;i++){const w=words[i],n=words[i+1];if(w.s.length<3&&n.t-w.e>1.3&&!/[.,?!]$/.test(w.s)&&(!i||w.t-words[i-1].e>1.3))w.t=w.e=n.t-.3}
   if(!lines.length){
     const heard=[];let fr=true;for(const w of words){const end=/[.?!…]$/.test(w.s),com=/,$/.test(w.s);w.s=w.s.replace(/[.,…:;]+$/,'').replace(/^[.,?!\-…]+/,'');if(!w.s)continue;const l=heard.at(-1);if(l&&!fr&&w.t-l.e<1.1&&l.w.length<6)l.s+=' '+w.s,l.w.push(w.t),l.e=w.e+.1;else heard.push({s:w.s,w:[w.t],e:w.e+.1});const n=heard.at(-1).w.length;fr=end&&n>1||com&&n>2}
     postMessage({heard:heard.filter(l=>l.s.length>1),lang:l0});return}

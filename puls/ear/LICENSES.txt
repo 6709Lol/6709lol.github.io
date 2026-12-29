@@ -2,3 +2,4 @@ voice.onnx: Spleeter 2 stems, Deezer, MIT License (conversion: k2-fsa/sherpa-onn
 enc.onnx, dec.onnx, join.onnx, tokens.txt: Zipformer-ru small, Alpha Cephei (Vosk), Apache License 2.0
 ort.js, ort.wasm: ONNX Runtime Web 1.23.0, Microsoft, MIT License
 big/*: NVIDIA parakeet-tdt-0.6b-v3, CC BY 4.0, https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3 ; exported to ONNX by k2-fsa/sherpa-onnx; changed here: weights packed to 4 bits, encoder cut into eight pieces, files split into parts
+big/r*, big/ru.json: GigaAM v3 e2e CTC, Salute Developers, MIT License, https://github.com/salute-developers/GigaAM ; exported to ONNX by k2-fsa/sherpa-onnx; changed here: weights packed to 4 bits, encoder cut into three pieces
