@@ -160,6 +160,7 @@ class Viz{
     const{cv,c}=this,W=cv.width,H=cv.height,U=Math.min(W,H)/360*(W>H?1.12:1),P=palette(S,t),fx={};for(const k of S.fx)fx[k]=1;
     const cx=W/2,cy=H*(S.shape==='bars'?.4:H>W?.46:.5),R=78*U*S.size*(S.shape==='bars'?.9:1)*(1+A.b*.05*S.power),spd=S.speed,T=t*spd,pw=S.power,disc=!NODISC.includes(S.shape);
     const O={n:k=>Math.round(k*(S.det||this.lod||1)),W,H,P,U,A,t:T,cx,cy,R,pw,spd,disc,fx,hist:this.hist,spr:i=>this.spr(P,i),S,photo:S.photo};
+    if(S.hit&&S.hit!=='off'){GLIVE=true;O.abs=o.abs??t;O.time=o.time??0;c.setTransform(1,0,0,1,0,0);let hx=0,hy=0;drawHit(this,c,S,O,o);c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';MORE.front(c,O,this,o);this.post(c,O,t);if(S.lyr&&S.lyr!=='off')drawLy(c,O,this,o.ly);if(o.fade<1){c.fillStyle=`rgba(0,0,0,${1-o.fade})`;c.fillRect(0,0,W,H)}return}
     /* фон */
     const Pb=S.pal==='rainbow'?palette(S,10):P,BW=o.bw||W,bz=BW/W,BH=Math.round(H*bz),bk=[S.bg,BW,BH,Pb.map(p=>p.map(v=>v|0)),S.pid,S.dim].join('|');if(bk!==this.bk){this.bk=bk;GLIVE=false;this.bg.width=BW;this.bg.height=BH;const q=this.bg.getContext('2d');q.fillStyle=rg(Pb[3]);q.fillRect(0,0,BW,BH);q.save();BAKE[S.bg]?.(q,BW,BH,Pb,U*bz,cy*bz,O);q.restore();this.dith(q,BW,BH)}
     GLIVE=true;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.save();let z=fx.shake||fx.zoom?1.03:1;if(fx.zoom)z+=A.b*.06*pw;let sx=0,sy=0;if(fx.shake){const h=A.b*A.b*9*U*pw;sx=Math.sin(t*61)*h;sy=Math.cos(t*53)*h}
