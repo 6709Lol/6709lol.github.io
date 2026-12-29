@@ -45,6 +45,12 @@ main{display:flex;flex-direction:column;height:100%;overflow:hidden}
 #chTitle{font:700 clamp(26px,4vw,36px)/1.15 Literata,Georgia,serif;min-height:48px}
 #text{flex:1;resize:none;font:18px/1.7 Literata,Georgia,serif;padding:14px 0 40px;outline:none}
 #guess{color:var(--mute);font-style:italic;margin:0;padding-bottom:8px}
+#strip{display:flex;gap:8px;overflow-x:auto;padding:8px clamp(16px,5vw,48px);border-top:1px solid var(--line)}
+#strip button{flex:none;padding:0;width:84px;font-size:13px;color:var(--mute)}#strip img{display:block;width:84px;height:60px;object-fit:cover;border-radius:6px;background:var(--line)}
+#pages figure{margin:22px 0;text-align:center}#pages img{max-width:100%;max-height:80vh;border-radius:2px}#pages figcaption{font-size:15px;color:var(--mute);margin-top:6px}
+#ph{border:0;border-radius:12px;padding:16px;width:min(560px,calc(100% - 24px));background:var(--paper);color:var(--ink)}#ph::backdrop{background:#000a}
+#ph img{display:block;max-width:100%;max-height:50vh;margin:0 auto 12px;border-radius:6px}#ph input{min-height:46px;border:1px solid var(--mute);border-radius:6px;padding:0 12px;margin-bottom:10px}
+#ph div{display:flex;flex-wrap:wrap;gap:8px}#ph .go{background:var(--acc);color:var(--paper);font-weight:600}
 footer{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:center;border-top:1px solid var(--line);padding:4px clamp(16px,5vw,48px);font-size:14px;color:var(--mute)}
 footer button{margin-left:auto;color:var(--acc)}
 #toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:8px;padding:6px 8px 6px 16px;display:flex;gap:8px;align-items:center;z-index:9;width:max-content;max-width:92vw}
@@ -66,15 +72,15 @@ footer button{margin-left:auto;color:var(--acc)}
 <aside id="side"><div class="cover"><textarea id="bTitle" rows="1" placeholder="Назва книжки" aria-label="Назва книжки"></textarea><input id="bAuthor" placeholder="Ім’я автора" aria-label="Ім’я автора"></div>
 <nav id="list" aria-label="Розділи"></nav>
 <div class="low"><button id="add">Додати розділ</button><div id="noteRow"></div></div></aside>
-<main><div class="bar"><button id="open">Розділи</button><button id="mic" hidden>Диктувати</button><button id="bFind">Пошук</button><button id="bView">Перегляд</button><button id="bSave">Завантажити</button><button id="gh" class="go">Зберегти в GitHub</button><span id="stat" role="status">Відкриваю…</span>
+<main><div class="bar"><button id="open">Розділи</button><button id="mic" hidden>Диктувати</button><button id="bPh">Фото</button><button id="bFind">Пошук</button><button id="bView">Перегляд</button><button id="bSave">Завантажити</button><button id="gh" class="go">Зберегти в GitHub</button><span id="stat" role="status">Відкриваю…</span>
 <div id="menu" hidden><button data-f="docx">Word<small>Щоб редагувати, друкувати чи надсилати</small></button><button data-f="epub">EPUB<small>Електронна книжка для телефона чи рідера</small></button><button data-f="txt">Простий текст<small>Разом із нотатками, щоб кудись вставити</small></button><button data-f="json">Запасна копія<small>Щоб перенести книжку на інший пристрій</small></button><button id="load">Відкрити запасну копію<small>Файл .json, збережений раніше</small></button></div>
 <div id="find" hidden><input id="q" placeholder="Що знайти в книжці?" aria-label="Пошук"><div id="hits"></div></div></div>
 <div class="sheet"><input id="chTitle" aria-label="Назва розділу"><textarea id="text" aria-label="Текст розділу"></textarea><p id="guess" hidden></p></div>
-<footer><span id="cCh"></span><span id="cBook"></span><button id="del">Видалити розділ</button></footer></main>
+<div id="strip" hidden aria-label="Фото розділу"></div><footer><span id="cCh"></span><span id="cBook"></span><button id="del">Видалити розділ</button></footer></main>
 <div id="view" hidden><button id="vClose">Закрити</button><div id="pages"></div></div>
-<dialog id="ask" aria-labelledby="askH"><h2 id="askH">Зберігати в GitHub</h2><p class="err" id="askErr" hidden></p>
+<input type="file" id="pics" accept="image/*" multiple hidden><dialog id="ph" aria-label="Фото"><img id="phImg" alt=""><input id="phCap" placeholder="Підпис під фото (можна без нього)" aria-label="Підпис під фото"><div><button class="go" id="phOk">Готово</button><button id="phIn">Вставити в текст</button><button id="phDel">Видалити фото</button></div></dialog><dialog id="ask" aria-labelledby="askH"><h2 id="askH">Зберігати в GitHub</h2><p class="err" id="askErr" hidden></p>
 <div id="askNew"><p>Це треба зробити один раз на кожному пристрої.</p><ol><li><a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Moya-knyzhka" target="_blank" rel="noopener">Відкрий сторінку ключа на GitHub</a> й увійди у свій акаунт.</li><li>Нічого не змінюй, натисни внизу зелену кнопку Generate token.</li><li>Скопіюй ключ (починається з ghp_) і встав сюди:</li></ol>
-<input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_…" aria-label="Ключ GitHub"><small>Ключ нікому не показуй. Він відкриває лише нотатки Gist у твоєму GitHub і лежить тільки в цьому браузері. Книжка буде в «секретному» Gist: її немає в пошуку, але той, хто має пряме посилання, зможе її прочитати.</small></div>
+<input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_…" aria-label="Ключ GitHub"><small>Ключ нікому не показуй. Він відкриває лише нотатки Gist у твоєму GitHub і лежить тільки в цьому браузері. Книжка й фото будуть у «секретних» Gist: їх немає в пошуку, але той, хто має пряме посилання, зможе їх відкрити.</small></div>
 <div id="askOn"><p>Книжка сама зберігається у твоєму GitHub. <a id="gl" target="_blank" rel="noopener">Відкрити її там</a></p></div>
 <div class="b"><button class="go" id="askGo">Підключити й зберегти</button><button id="askOff">Відключити</button><button id="askX">Закрити</button></div></dialog><input type="file" id="file" accept=".json,application/json" hidden><div id="toast" hidden><span id="tMsg"></span><button id="tDo"></button></div>
 <script>/*!
@@ -94,11 +100,40 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 const $=i=>document.getElementById(i),KEY='moya-knyzhka',esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 // S.items: id -> {title,text,pos,t (час зміни), b (остання синхронізована версія), dirty}; 'meta' = назва й автор, 'notes' = нотатки
 let S={items:{},del:[],cur:null},db=null,base='',ready=false,busy=false,timer,failed='',down=null,dict=null;
+// фото: сам файл у IndexedDB, у розділі лише опис {id,n,cap,w,h,g}; у тексті стоїть позначка [фото n]; g = Gist із цим фото
+const MK=/\[фото (\d+)\]/g,urls={};let idb;
+const store=(mode,f)=>(idb||=new Promise((ok,no)=>{const q=indexedDB.open('moya-knyzhka',1);q.onupgradeneeded=()=>q.result.createObjectStore('ph');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})).then(d=>new Promise((ok,no)=>{const t=d.transaction('ph',mode),q=f(t.objectStore('ph'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error||q.error)}));
+const phs=i=>S.items[i]?.ph||[],cleanPh=a=>(Array.isArray(a)?a:[]).filter(p=>p&&/^\w+$/.test(p.id)&&p.n>0).map(p=>({id:p.id,n:+p.n,cap:String(p.cap??''),w:+p.w||800,h:+p.h||600,g:/^\w+$/.test(p.g)?p.g:''}));
+const sig=x=>x.text+'\0'+(x.ph||[]).map(p=>p.id+p.cap).join('\0');
+const toData=b=>new Promise((ok,no)=>{const f=new FileReader;f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)});
+const fromData=u=>{const m=/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(u).trim());if(!m)return null;return new Blob([Uint8Array.from(atob(m[1]),c=>c.charCodeAt())],{type:'image/jpeg'})};
+async function blobOf(p){let b=await store('readonly',o=>o.get(p.id)).catch(()=>null);
+ if(!b&&p.g&&gh.key){const f=Object.values((await api('/gists/'+p.g)).files)[0];b=fromData(f.truncated?await(await fetch(f.raw_url)).text():f.content);if(b)store('readwrite',o=>o.put(b,p.id)).catch(()=>{})}
+ return b||null}
+async function show(img,p){try{if(!urls[p.id]){const b=await blobOf(p);if(!b)throw 0;urls[p.id]=URL.createObjectURL(b)}img.src=urls[p.id]}catch{img.alt='Фото ще не завантажилось'}}
+function blocks(i){const out=[];for(const l of paras(S.items[i].text)){let k=0;const add=t=>{if(t.trim())out.push({t:t.trim()})};
+  for(const m of l.matchAll(MK)){const p=phs(i).find(p=>p.n==m[1]);if(!p)continue;add(l.slice(k,m.index));out.push({f:p});k=m.index+m[0].length}add(l.slice(k))}return out}
+let stripSig='';
+function strip(){const a=S.cur==='notes'?[]:phs(S.cur),t=S.items[S.cur]?.text||'',k=S.cur+a.map(p=>p.id+p.g+t.includes(`[фото ${p.n}]`)).join();$('bPh').hidden=S.cur==='notes';if(k===stripSig)return;stripSig=k;
+ $('strip').hidden=!a.length;$('strip').replaceChildren(...a.map(p=>{const b=document.createElement('button'),im=new Image;im.alt='';b.append(im,t.includes(`[фото ${p.n}]`)?'фото '+p.n:'не в тексті');b.onclick=()=>openPh(p.id);show(im,p);return b}))}
+function putMark(n){const t=$('text'),p=t.selectionStart,a=t.value.slice(0,p),z=t.value.slice(t.selectionEnd);t.setRangeText((a&&!a.endsWith('\n')?'\n':'')+`[фото ${n}]`+(z.startsWith('\n')?'':'\n'),p,t.selectionEnd,'end');t.dispatchEvent(new Event('input'))}
+async function shrink(f){const u=URL.createObjectURL(f),im=new Image;try{im.src=u;await im.decode();const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const b=await new Promise(o=>c.toBlob(o,'image/jpeg',.82));if(!b)throw 0;return{b,w:c.width,h:c.height}}finally{URL.revokeObjectURL(u)}}
+async function addPics(fs){const i=S.cur;if(i==='notes')return toast('Фото додаються до розділів, не до нотаток');let ok=0,bad=0,full=0;$('bPh').disabled=true;
+ for(const f of fs){let o;try{o=await shrink(f)}catch{bad++;continue}
+  const id='p'+nid();try{await store('readwrite',q=>q.put(o.b,id))}catch(e){console.warn(e);full++;continue}
+  const x=S.items[i];if(!x)break;const t=[...x.text.matchAll(MK)].map(m=>+m[1]),n=Math.max(0,...t,...phs(i).map(p=>p.n))+1;
+  x.ph=[...phs(i),{id,n,cap:'',w:o.w,h:o.h,g:''}];
+  if(S.cur===i)putMark(n);else{x.text+=`\n[фото ${n}]\n`;touch(i)}ok++}
+ $('bPh').disabled=false;strip();
+ toast(full?'Немає місця для фото в цьому браузері':bad?(ok?'Додано не все: ':'')+'цей формат фото не відкривається, спробуй JPG':ok>1?'Фото додано в текст':'Фото додано. Натисни на нього внизу, щоб підписати')}
+let phId;const curPh=()=>phs(S.cur).find(p=>p.id===phId);
+function openPh(id){phId=id;const p=curPh();if(!p)return;$('phImg').removeAttribute('src');show($('phImg'),p);$('phCap').value=p.cap;$('phIn').hidden=S.items[S.cur].text.includes(`[фото ${p.n}]`);$('ph').showModal()}
 const mine=new Set(),nid=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const special=i=>i==='meta'||i==='notes';
 const chs=()=>Object.keys(S.items).filter(i=>!special(i)).sort((a,b)=>S.items[a].pos-S.items[b].pos||(a<b?-1:1));
 const get=i=>S.items[i]||(S.items[i]={title:'',text:'',pos:0,t:0,b:0});
-const words=s=>(s.match(/[\p{L}\p{N}]+(?:[’'ʼ-][\p{L}\p{N}]+)*/gu)||[]).length;
+const words=s=>(s.replace(MK,' ').match(/[\p{L}\p{N}]+(?:[’'ʼ-][\p{L}\p{N}]+)*/gu)||[]).length;
 const pl=(n,a,b,c)=>n.toLocaleString('uk')+' '+(n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
 const paras=s=>s.split(/\n/).map(x=>x.trim()).filter(Boolean);
 const name=i=>i==='notes'?'Нотатки':S.items[i].title||'Розділ '+(chs().indexOf(i)+1);
@@ -111,9 +146,9 @@ function stat(){const d=S.del.length||Object.values(S.items).some(x=>x.dirty);
 const GF='moya-knyzhka.json',GK='moya-knyzhka-gh';let gh={};try{gh=JSON.parse(localStorage.getItem(GK)||'{}')}catch{}
 const ghSave=()=>{try{localStorage.setItem(GK,JSON.stringify(gh))}catch{}};
 async function api(p,method='GET',body){const q=await fetch('https://api.github.com'+p,{method,cache:'no-store',headers:{Authorization:'Bearer '+gh.key,Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
- if(!q.ok)throw{status:q.status};return q.json()}
+ if(!q.ok)throw{status:q.status};return q.status===204?null:q.json()}
 let again=false;
-async function flush(){if(!gh.key)return false;if(busy){again=true;return false}busy=true;clearTimeout(timer);failed='';stat();let ok=false;
+async function flush(){if(!gh.key)return false;if(busy){again=true;return false}busy=true;clearTimeout(timer);failed='';stat();let ok=false,more=false;
  try{let g=null;
   if(gh.id)g=await api('/gists/'+gh.id).catch(e=>{if(e.status===404)return null;throw e});
   if(!g)for(let n=1;n<11;n++){const l=await api('/gists?per_page=100&page='+n),f=l.find(x=>x.files[GF]);if(f){g=await api('/gists/'+f.id);break}if(l.length<100)break}
@@ -121,16 +156,21 @@ async function flush(){if(!gh.key)return false;if(busy){again=true;return false}
    if(f){const t=f.truncated?await(await fetch(f.raw_url)).text():f.content;o=JSON.parse(t);if(!o.items)throw{status:'bad'}
     const it=o.items;merge({metadata:{},docs:Object.keys(it).filter(i=>/^\w+$/.test(i)).map(i=>({id:i,data:()=>it[i]}))})}
    gh.id=g.id;gh.url=g.html_url}
-  const sent={},items={},del=[...S.del];for(const i in S.items){const x=S.items[i];if(!x.t)continue;sent[i]=x.t;items[i]={title:x.title,text:x.text,pos:x.pos,t:x.t}}
+  const sent={},items={},del=[...S.del];for(const i in S.items){const x=S.items[i];if(!x.t)continue;sent[i]=x.t;items[i]={title:x.title,text:x.text,ph:x.ph,pos:x.pos,t:x.t}}
   if(!g||del.length||Object.values(S.items).some(x=>x.dirty)){
    const b=book(),files={[GF]:{content:JSON.stringify({app:'moya-knyzhka',items})},'knyzhka.txt':{content:txt(b)||' '}};
    const n=await api(g?'/gists/'+g.id:'/gists',g?'PATCH':'POST',{description:'Моя книжка: '+b.title,files,...(g?{}:{public:false})});gh.id=n.id;gh.url=n.html_url}
   for(const i in sent){const x=S.items[i];if(!x)continue;x.b=sent[i];if(x.t===sent[i])delete x.dirty}
-  S.del=S.del.filter(i=>!del.includes(i));ghSave();ok=true}
+  S.del=S.del.filter(i=>!del.includes(i));ghSave();
+  for(const i of chs())for(const p of phs(i))if(!p.g){const b=await store('readonly',o=>o.get(p.id)).catch(()=>null);if(!b)continue; // кожне фото в окремому секретному Gist
+   const q=await api('/gists','POST',{description:'Моя книжка: фото',public:false,files:{['foto-'+p.id+'.txt']:{content:await toData(b)}}});p.g=q.id;const x=S.items[i];if(x){x.t=Math.max(Date.now(),x.t+1);x.dirty=1;more=true}local()}
+  const used=new Set(chs().flatMap(i=>phs(i).map(p=>p.g)));
+  for(const g of[...(S.gdel||[])]){if(!used.has(g))await api('/gists/'+g,'DELETE').catch(e=>{if(e.status!==404)throw e});S.gdel=S.gdel.filter(x=>x!==g)}
+  ok=true}
  catch(e){console.warn(e);
   failed=e.status===401?'Ключ GitHub уже не діє, збережено лише тут':e.status===403||e.status===404||e.status===422?'GitHub не прийняв збереження, книжка є лише тут':'Немає зв’язку з GitHub, збережено лише тут';
   if(e.status===401){gh.key='';ghSave()}else timer=setTimeout(flush,60000)}
- busy=false;if(again){again=false;clearTimeout(timer);timer=setTimeout(flush,3000)}local();stat();return ok}
+ busy=false;if(again){again=false;clearTimeout(timer);timer=setTimeout(flush,3000)}local();stat();if(ok&&more){strip();return flush()}return ok}
 function ask(err){$('askErr').hidden=!err;$('askErr').textContent=err||'';$('askNew').hidden=!!gh.key;$('askOn').hidden=!gh.key;$('askOff').hidden=!gh.key;$('askGo').hidden=!!gh.key;$('key').value='';if(gh.url)$('gl').href=gh.url;if(!$('ask').open)$('ask').showModal()}
 function merge(snap){const seen=new Set();let ch=false;
  for(const d of snap.docs){const i=d.id,r=d.data(),x=S.items[i];seen.add(i);
@@ -139,8 +179,8 @@ function merge(snap){const seen=new Set();let ch=false;
   if(x&&x.dirty&&(x.text||x.title)){ // змінено і тут, і на іншому пристрої: лишаємо обидва тексти
    if(i==='meta')continue;
    if(i==='notes'){if(x.text!==r.text){x.text=r.text+'\n\n'+x.text;x.t=Date.now();x.b=r.t;ch=true}continue}
-   if(x.text!==r.text){const n=nid();S.items[n]={title:(x.title||'Розділ')+' (копія)',text:x.text,pos:x.pos+.5,t:Date.now(),b:0,dirty:1};if(S.cur===i)S.cur=n}}
-  S.items[i]={title:String(r.title??''),text:String(r.text??''),pos:+r.pos||0,t:r.t,b:r.t};ch=true}
+   if(sig(x)!==sig({text:r.text,ph:cleanPh(r.ph)})){const n=nid();S.items[n]={title:(x.title||'Розділ')+' (копія)',text:x.text,ph:x.ph,pos:x.pos+.5,t:Date.now(),b:0,dirty:1};if(S.cur===i)S.cur=n}}
+  S.items[i]={title:String(r.title??''),text:String(r.text??''),ph:cleanPh(r.ph),pos:+r.pos||0,t:r.t,b:r.t};ch=true}
  if(!snap.metadata?.fromCache){for(const i in S.items){const x=S.items[i];if(!seen.has(i)&&!x.dirty&&!mine.has(i+x.t)&&x.b){delete S.items[i];ch=true}}
   // порожній стартовий розділ не потрібен, якщо книжка вже є
   for(const i of chs()){const x=S.items[i];if(!x.t&&chs().length>1&&document.activeElement!==$('text')){delete S.items[i];ch=true}}
@@ -157,11 +197,11 @@ function render(){const x=S.items[S.cur],m=get('meta'),n=S.cur==='notes';
  put($('bTitle'),m.title);put($('bAuthor'),m.text);put($('chTitle'),n?'Нотатки':x.title);$('chTitle').readOnly=n;
  $('chTitle').placeholder=n?'':name(S.cur);put($('text'),x.text);
  $('text').placeholder=n?'Герої, місця, ідеї, що буде далі…':'Почни писати тут. Усе зберігається саме.';
- $('del').hidden=n;list();count()}
+ $('del').hidden=n;list();count();strip()}
 function go(i){if(!S.items[i])return;if(dict?.active())dict.stop();S.cur=i;local();$('text').value='';render();$('text').scrollTop=0;document.body.classList.remove('nav')}
 let tt;function toast(m,b,f){$('tMsg').textContent=m;$('tDo').hidden=!b;$('tDo').textContent=b||'';$('tDo').onclick=()=>{$('toast').hidden=true;f?.()};$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,b?10000:5000)}
 
-$('text').oninput=e=>{S.items[S.cur].text=e.target.value;touch(S.cur);list();count()};
+$('text').oninput=e=>{S.items[S.cur].text=e.target.value;touch(S.cur);list();count();strip()};
 $('chTitle').oninput=e=>{if(S.cur==='notes')return;S.items[S.cur].title=e.target.value;touch(S.cur);list()};
 $('chTitle').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('text').focus()}};
 $('bTitle').oninput=e=>{e.target.value=e.target.value.replace(/\n/g,' ');get('meta').title=e.target.value;touch('meta')};
@@ -169,8 +209,21 @@ $('bAuthor').oninput=e=>{get('meta').text=e.target.value;touch('meta')};
 $('add').onclick=()=>{const c=chs(),i=nid();S.items[i]={title:'',text:'',pos:c.length?Math.floor(S.items[c.at(-1)].pos)+1:1,t:0,b:0};touch(i);go(i);$('chTitle').focus()};
 $('side').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i)go(b.dataset.i);
  else if(b.dataset.m){const c=chs(),k=c.indexOf(S.cur),j=k+ +b.dataset.m;if(!c[j])return;[c[k],c[j]]=[c[j],c[k]];c.forEach((i,n)=>{if(S.items[i].pos!==n+1){S.items[i].pos=n+1;touch(i)}});render()}};
-$('del').onclick=()=>{const i=S.cur,x=S.items[i],nm=name(i),c=chs(),k=c.indexOf(i);delete S.items[i];if(!S.del.includes(i))S.del.push(i);S.cur=c[k+1]||c[k-1];fix();local();render();stat();clearTimeout(timer);timer=setTimeout(flush,30000);
- toast(`«${nm}» видалено`,'Повернути',()=>{S.del=S.del.filter(d=>d!==i);S.items[i]=x;touch(i);go(i)})};
+$('del').onclick=()=>{const i=S.cur,x=S.items[i],nm=name(i),c=chs(),k=c.indexOf(i);delete S.items[i];if(!S.del.includes(i))S.del.push(i);S.gdel=[...(S.gdel||[]),...(x.ph||[]).map(p=>p.g).filter(Boolean)];S.cur=c[k+1]||c[k-1];fix();local();render();stat();clearTimeout(timer);timer=setTimeout(flush,30000);
+ toast(`«${nm}» видалено`,'Повернути',()=>{S.del=S.del.filter(d=>d!==i);unGone(x.ph||[]);S.items[i]=x;touch(i);go(i)})};
+const unGone=a=>{for(const p of a)if(p.g){if((S.gdel||[]).includes(p.g))S.gdel=S.gdel.filter(g=>g!==p.g);else p.g=''}};
+$('bPh').onclick=()=>$('pics').click();
+$('pics').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)addPics(f)};
+const imgs=d=>[...(d?.files||[])].filter(f=>f.type.startsWith('image/'));
+$('text').onpaste=e=>{const f=imgs(e.clipboardData);if(f.length&&!e.clipboardData.getData('text/plain')){e.preventDefault();addPics(f)}};
+document.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault()});
+document.addEventListener('drop',e=>{if(e.dataTransfer.files.length){e.preventDefault();const f=imgs(e.dataTransfer);if(f.length)addPics(f)}});
+$('phOk').onclick=()=>$('ph').close();
+$('phCap').oninput=e=>{const p=curPh();if(p){p.cap=e.target.value;touch(S.cur)}};
+$('phCap').onkeydown=e=>{if(e.key==='Enter')$('ph').close()};
+$('phIn').onclick=()=>{const p=curPh();$('ph').close();if(p)putMark(p.n)};
+$('phDel').onclick=()=>{const p=curPh(),i=S.cur,x=S.items[i];$('ph').close();if(!p)return;const old=x.text,m=`[фото ${p.n}]`;x.ph=x.ph.filter(q=>q!==p);x.text=old.replaceAll(m+'\n','').replaceAll(m,'');const now=x.text;if(p.g)S.gdel=[...(S.gdel||[]),p.g];touch(i);render();
+ toast('Фото видалено','Повернути',()=>{const y=S.items[i];if(!y)return;unGone([p]);y.ph=[...phs(i),p].sort((a,b)=>a.n-b.n);y.text=y.text===now?old:y.text+'\n'+m;touch(i);go(i)})};
 $('open').onclick=e=>{e.stopPropagation();document.body.classList.add('nav')};
 const shut=()=>{$('menu').hidden=$('find').hidden=true};
 document.addEventListener('click',e=>{if(!e.target.closest('#menu,#find,#bSave,#bFind'))shut();if(!e.target.closest('aside'))document.body.classList.remove('nav')});
@@ -180,35 +233,41 @@ $('bFind').onclick=()=>{const h=$('find').hidden;shut();$('find').hidden=!h;if(h
 $('q').oninput=()=>{const q=$('q').value.trim().toLowerCase(),r=[];if(q.length>1)for(const i of[...chs(),'notes']){const t=S.items[i].text,l=t.toLowerCase();for(let p=l.indexOf(q);p>=0&&r.length<60;p=l.indexOf(q,p+q.length))r.push([i,p,q.length,t.slice(Math.max(0,p-30),p+q.length+50)])}
  $('hits').innerHTML=r.map(h=>`<button data-i="${esc(h[0])}" data-p="${h[1]}" data-n="${h[2]}"><small>${esc(name(h[0]))}</small>${esc(h[3])}</button>`).join('')||(q.length>1?'<p>Нічого не знайдено</p>':'')};
 $('hits').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=+b.dataset.p;go(b.dataset.i);shut();const t=$('text'),v=t.value;t.value=v.slice(0,p);t.scrollTop=1e9;const y=t.scrollTop;t.value=v;t.focus();t.setSelectionRange(p,p+ +b.dataset.n);t.scrollTop=y?y+t.clientHeight/2:0};
-const book=()=>({title:get('meta').title.trim()||'Моя книжка',author:get('meta').text.trim(),ch:chs().map(i=>({h:name(i),p:paras(S.items[i].text)}))});
-$('bView').onclick=()=>{const b=book();$('pages').innerHTML=`<section class="tp"><h1>${esc(b.title)}</h1><p>${esc(b.author)}</p></section>`+b.ch.map(c=>`<section><h2>${esc(c.h)}</h2>${c.p.map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('');$('view').hidden=false;$('view').scrollTop=0;$('vClose').focus()};
+const book=()=>({title:get('meta').title.trim()||'Моя книжка',author:get('meta').text.trim(),ch:chs().map(i=>({h:name(i),p:blocks(i)}))});
+$('bView').onclick=()=>{const b=book();$('pages').innerHTML=`<section class="tp"><h1>${esc(b.title)}</h1><p>${esc(b.author)}</p></section>`+b.ch.map(c=>`<section><h2>${esc(c.h)}</h2>${c.p.map(p=>p.f?`<figure><img data-id="${p.f.id}" alt="${esc(p.f.cap)}" width="${p.f.w}" height="${p.f.h}" style="height:auto">${p.f.cap?`<figcaption>${esc(p.f.cap)}</figcaption>`:''}</figure>`:`<p>${esc(p.t)}</p>`).join('')}</section>`).join('');const all=b.ch.flatMap(c=>c.p.filter(p=>p.f).map(p=>p.f));$('pages').querySelectorAll('img').forEach((im,k)=>show(im,all[k]));$('view').hidden=false;$('view').scrollTop=0;$('vClose').focus()};
 $('vClose').onclick=()=>$('view').hidden=true;
 
 const X=s=>esc(String(s).replace(/[^\t\n\r\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu,'')),HD='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-function docx(b){const z=new JSZip(),W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',R='http://schemas.openxmlformats.org/',
+async function pics(b){const m=new Map;let miss=0;for(const c of b.ch)for(const p of c.p)if(p.f&&!m.has(p.f.id)){const x=await blobOf(p.f).catch(()=>null);if(x)m.set(p.f.id,await x.arrayBuffer());else miss++}b.miss=miss;return m}
+async function docx(b){const M=await pics(b),ids=[...M.keys()],z=new JSZip(),W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',R='http://schemas.openxmlformats.org/';let K=0;const
  p=(t,s)=>`<w:p>${s?`<w:pPr><w:pStyle w:val="${s}"/></w:pPr>`:''}<w:r><w:t xml:space="preserve">${X(t)}</w:t></w:r></w:p>`,
+ pic=(f,k)=>{const n=ids.indexOf(f.id);if(n<0)return'';const q=Math.min(9525,5400000/f.w,6480000/f.h),cx=Math.round(f.w*q),cy=Math.round(f.h*q),A='http://schemas.openxmlformats.org/drawingml/2006/';
+  return`<w:p><w:pPr><w:pStyle w:val="Picture"/>${f.cap?'<w:keepNext/>':''}</w:pPr><w:r><w:drawing><wp:inline xmlns:wp="${A}wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${k}" name="foto${k}" descr="${X(f.cap)}"/><a:graphic xmlns:a="${A}main"><a:graphicData uri="${A}picture"><pic:pic xmlns:pic="${A}picture"><pic:nvPicPr><pic:cNvPr id="${k}" name="foto${k}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip xmlns:r="${R}officeDocument/2006/relationships" r:embed="im${n}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>${f.cap?p(f.cap,'Caption'):''}`},
  st=(id,n,pp,rp)=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${n}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr>${pp}</w:pPr><w:rPr>${rp}</w:rPr></w:style>`;
- z.file('[Content_Types].xml',HD+`<Types xmlns="${R}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`);
+ z.file('[Content_Types].xml',HD+`<Types xmlns="${R}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`);
  z.file('_rels/.rels',HD+`<Relationships xmlns="${R}package/2006/relationships"><Relationship Id="rId1" Type="${R}officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
- z.file('word/_rels/document.xml.rels',HD+`<Relationships xmlns="${R}package/2006/relationships"><Relationship Id="rId1" Type="${R}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
- z.file('word/styles.xml',HD+`<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:sz w:val="24"/><w:lang w:val="uk-UA"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:line="340" w:lineRule="auto"/><w:ind w:firstLine="480"/></w:pPr></w:style>${st('Title','Title','<w:spacing w:before="4200" w:after="300"/><w:ind w:firstLine="0"/><w:jc w:val="center"/>','<w:b/><w:sz w:val="60"/>')}${st('Subtitle','Subtitle','<w:ind w:firstLine="0"/><w:jc w:val="center"/>','<w:sz w:val="28"/>')}${st('Heading1','heading 1','<w:keepNext/><w:pageBreakBefore/><w:spacing w:after="360"/><w:ind w:firstLine="0"/><w:outlineLvl w:val="0"/>','<w:b/><w:sz w:val="36"/>')}</w:styles>`);
- z.file('word/document.xml',HD+`<w:document ${W}><w:body>${p(b.title,'Title')}${b.author?p(b.author,'Subtitle'):''}${b.ch.map(c=>p(c.h,'Heading1')+c.p.map(t=>p(t)).join('')).join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1300" w:right="1300" w:bottom="1300" w:left="1300" w:header="700" w:footer="700" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+ z.file('word/_rels/document.xml.rels',HD+`<Relationships xmlns="${R}package/2006/relationships"><Relationship Id="rId1" Type="${R}officeDocument/2006/relationships/styles" Target="styles.xml"/>${ids.map((_,n)=>`<Relationship Id="im${n}" Type="${R}officeDocument/2006/relationships/image" Target="media/f${n}.jpg"/>`).join('')}</Relationships>`);
+ ids.forEach((id,n)=>z.file(`word/media/f${n}.jpg`,M.get(id)));
+ z.file('word/styles.xml',HD+`<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:sz w:val="24"/><w:lang w:val="uk-UA"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:line="340" w:lineRule="auto"/><w:ind w:firstLine="480"/></w:pPr></w:style>${st('Title','Title','<w:spacing w:before="4200" w:after="300"/><w:ind w:firstLine="0"/><w:jc w:val="center"/>','<w:b/><w:sz w:val="60"/>')}${st('Subtitle','Subtitle','<w:ind w:firstLine="0"/><w:jc w:val="center"/>','<w:sz w:val="28"/>')}${st('Picture','Picture','<w:spacing w:before="240" w:after="120" w:line="240" w:lineRule="auto"/><w:ind w:firstLine="0"/><w:jc w:val="center"/>','')}${st('Caption','caption','<w:spacing w:after="240"/><w:ind w:firstLine="0"/><w:jc w:val="center"/>','<w:i/><w:sz w:val="20"/>')}${st('Heading1','heading 1','<w:keepNext/><w:pageBreakBefore/><w:spacing w:after="360"/><w:ind w:firstLine="0"/><w:outlineLvl w:val="0"/>','<w:b/><w:sz w:val="36"/>')}</w:styles>`);
+ z.file('word/document.xml',HD+`<w:document ${W}><w:body>${p(b.title,'Title')}${b.author?p(b.author,'Subtitle'):''}${b.ch.map(c=>p(c.h,'Heading1')+c.p.map(t=>t.f?pic(t.f,++K):p(t.t)).join('')).join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1300" w:right="1300" w:bottom="1300" w:left="1300" w:header="700" w:footer="700" w:gutter="0"/></w:sectPr></w:body></w:document>`);
  return z.generateAsync({type:'blob',compression:'DEFLATE'})}
-function epub(b){const z=new JSZip(),pg=(t,x)=>`<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="uk" xml:lang="uk"><head><title>${X(t)}</title><link rel="stylesheet" href="s.css"/></head><body>${x}</body></html>`;
+async function epub(b){const M=await pics(b),ids=[...M.keys()],z=new JSZip(),pg=(t,x)=>`<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="uk" xml:lang="uk"><head><title>${X(t)}</title><link rel="stylesheet" href="s.css"/></head><body>${x}</body></html>`;
  z.file('mimetype','application/epub+zip',{compression:'STORE'});
  z.file('META-INF/container.xml','<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="b.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
- z.file('s.css','p{margin:0;text-indent:1.5em}.t{text-align:center;margin-top:30%}.t p{text-indent:0}h1{line-height:1.2}');
+ z.file('s.css','p{margin:0;text-indent:1.5em}.t{text-align:center;margin-top:30%}.t p{text-indent:0}h1{line-height:1.2}.f{text-align:center;margin:1em 0}.f img{max-width:100%}.f p{text-indent:0;font-size:.85em}');
  z.file('t.xhtml',pg(b.title,`<div class="t"><h1>${X(b.title)}</h1><p>${X(b.author)}</p></div>`));
- b.ch.forEach((c,i)=>z.file(`c${i}.xhtml`,pg(c.h,`<h1>${X(c.h)}</h1>${c.p.map(p=>`<p>${X(p)}</p>`).join('')}`)));
+ b.ch.forEach((c,i)=>z.file(`c${i}.xhtml`,pg(c.h,`<h1>${X(c.h)}</h1>${c.p.map(p=>{if(!p.f)return`<p>${X(p.t)}</p>`;const n=ids.indexOf(p.f.id);return n<0?'':`<div class="f"><img src="f${n}.jpg" alt="${X(p.f.cap)}"/>${p.f.cap?`<p>${X(p.f.cap)}</p>`:''}</div>`}).join('')}`)));
+ ids.forEach((id,n)=>z.file(`f${n}.jpg`,M.get(id)));
  z.file('nav.xhtml',pg('Зміст',`<nav epub:type="toc"><h1>Зміст</h1><ol>${b.ch.map((c,i)=>`<li><a href="c${i}.xhtml">${X(c.h)}</a></li>`).join('')}</ol></nav>`));
  let id=S.items.meta.uid;if(!id)id=S.items.meta.uid='urn:x-book:'+nid();
- z.file('b.opf',`<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">${id}</dc:identifier><dc:title>${X(b.title)}</dc:title><dc:language>uk</dc:language>${b.author?`<dc:creator>${X(b.author)}</dc:creator>`:''}<meta property="dcterms:modified">${new Date().toISOString().slice(0,19)}Z</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="s" href="s.css" media-type="text/css"/><item id="t" href="t.xhtml" media-type="application/xhtml+xml"/>${b.ch.map((c,i)=>`<item id="c${i}" href="c${i}.xhtml" media-type="application/xhtml+xml"/>`).join('')}</manifest><spine><itemref idref="t"/><itemref idref="nav"/>${b.ch.map((c,i)=>`<itemref idref="c${i}"/>`).join('')}</spine></package>`);
+ z.file('b.opf',`<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">${id}</dc:identifier><dc:title>${X(b.title)}</dc:title><dc:language>uk</dc:language>${b.author?`<dc:creator>${X(b.author)}</dc:creator>`:''}<meta property="dcterms:modified">${new Date().toISOString().slice(0,19)}Z</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="s" href="s.css" media-type="text/css"/><item id="t" href="t.xhtml" media-type="application/xhtml+xml"/>${ids.map((_,n)=>`<item id="f${n}" href="f${n}.jpg" media-type="image/jpeg"/>`).join('')}${b.ch.map((c,i)=>`<item id="c${i}" href="c${i}.xhtml" media-type="application/xhtml+xml"/>`).join('')}</manifest><spine><itemref idref="t"/><itemref idref="nav"/>${b.ch.map((c,i)=>`<itemref idref="c${i}"/>`).join('')}</spine></package>`);
  return z.generateAsync({type:'blob',compression:'DEFLATE'})}
-function txt(b){const n=get('notes').text.trim();return[b.title,b.author,...chs().map(i=>name(i)+'\n\n'+S.items[i].text),n&&'Нотатки\n\n'+n].filter(Boolean).join('\n\n\n')}
+function txt(b){const n=get('notes').text.trim();return[b.title,b.author,...chs().map(i=>name(i)+'\n\n'+S.items[i].text.replace(MK,(m,n)=>{const p=phs(i).find(p=>p.n==n);return p?.cap?`[фото: ${p.cap}]`:m})),n&&'Нотатки\n\n'+n].filter(Boolean).join('\n\n\n')}
+async function backup(b){const photos={};b.miss=0;for(const i of chs())for(const p of phs(i)){const x=await blobOf(p).catch(()=>null);if(x)photos[p.id]=await toData(x);else b.miss++}return JSON.stringify({app:'moya-knyzhka',cur:S.cur,items:S.items,photos})}
 $('menu').onclick=async e=>{const f=e.target.closest('button')?.dataset.f;if(!f)return;shut();
  if(!down)return toast('Завантаження тут недоступне. Відкрий сторінку в браузері на claude.ai.');
- try{const b=book(),data=f==='json'?JSON.stringify({app:'moya-knyzhka',cur:S.cur,items:S.items}):f==='txt'?txt(b):await(f==='docx'?docx:epub)(b);
-  await down.save({filename:(b.title.replace(/[^\p{L}\p{N}._-]+/gu,' ').trim().slice(0,80)||'Моя книжка')+'.'+f,data});toast('Файл збережено в завантаження')}
+ try{const b=book(),data=f==='json'?await backup(b):f==='txt'?txt(b):await(f==='docx'?docx:epub)(b);
+  await down.save({filename:(b.title.replace(/[^\p{L}\p{N}._-]+/gu,' ').trim().slice(0,80)||'Моя книжка')+'.'+f,data});toast(b.miss?'Файл збережено, але частини фото тут ще немає. Спробуй з інтернетом':'Файл збережено в завантаження')}
  catch(x){console.error(x);if(x?.code!=='declined')toast(x?.code==='host_unavailable'?'Цей застосунок не вміє зберігати файли. Відкрий сторінку в браузері.':'Не вдалося завантажити. Спробуй ще раз.')}};
 
 let lang={language:'uk'};
@@ -225,10 +284,12 @@ down={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data])
 $('load').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const o=JSON.parse(await f.text());if(o.app!=='moya-knyzhka'||!o.items)throw 0;
-  const old=S,items={};for(const[i,x]of Object.entries(o.items))if(/^\w+$/.test(i)&&x)items[i]={title:String(x.title??''),text:String(x.text??''),pos:+x.pos||0,t:Date.now(),b:0,dirty:1};
+  for(const[k,u]of Object.entries(o.photos||{})){const b=/^\w+$/.test(k)&&fromData(u);if(b)await store('readwrite',q=>q.put(b,k))}
+  const old=S,items={};for(const[i,x]of Object.entries(o.items))if(/^\w+$/.test(i)&&x)items[i]={title:String(x.title??''),text:String(x.text??''),ph:cleanPh(x.ph),pos:+x.pos||0,t:Date.now(),b:0,dirty:1};
   const set=n=>{S=n;fix();local();render();stat()};set({items,del:[],cur:o.cur});toast('Книжку з копії відкрито','Повернути попередню',()=>set(old))}
  catch{toast('Це не схоже на запасну копію книжки')}};
-try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o?.items){S=Object.assign(S,o);const u=new Set(Object.keys(S.items).flatMap(i=>phs(i).map(p=>p.id)));
+ store('readonly',q=>q.getAllKeys()).then(k=>{for(const x of k)if(!u.has(x))store('readwrite',q=>q.delete(x))}).catch(()=>{})}}catch{}
 $('gh').onclick=async()=>{if(!gh.key)return ask();const n=await flush();if(n)toast('Збережено в GitHub','Деталі',()=>ask());else if(!gh.key)ask('Ключ уже не діє. Зроби новий.');else if(failed)toast(failed)};
 $('askGo').onclick=async()=>{const k=$('key').value.trim();if(!/^(ghp_|github_pat_)\w{20,}$/.test(k))return ask('Це не схоже на ключ. Він починається з ghp_.');
  gh={key:k};$('askGo').disabled=true;const ok=await flush();$('askGo').disabled=false;
