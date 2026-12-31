@@ -1,0 +1,39 @@
+Photos in this folder. All were cropped, resized and recompressed.
+
+canyon.webp: Ashim DSilva | CC0 (Unsplash, before June 2017) | via github.com/elementary/wallpapers
+dolom.webp: Canazei Granite Ridges | CC0 (Unsplash, before June 2017) | via github.com/elementary/wallpapers
+fern.webp: Morskie Oko | Unsplash License, https://unsplash.com/photos/_1UF_3TlKcQ | via github.com/elementary/wallpapers
+surf.webp: Nattu Adnan | Unsplash License, https://unsplash.com/photos/Ai2TRdvI6gM | via github.com/elementary/wallpapers
+orbit.webp: Photo by SpaceX | CC0 (Unsplash, before June 2017) | via github.com/elementary/wallpapers
+valley.webp: Photo of Valley | Unsplash License, Aniket Deole, https://unsplash.com/photos/M6XC789HLe8 | via github.com/elementary/wallpapers
+nightpeak.webp: Snow-Capped Mountain | Pexels License, https://www.pexels.com/photo/photo-of-snow-capped-mountain-during-evening-2440024/ | via github.com/elementary/wallpapers
+pier.webp: Sunset by the Pier | CC0 (Unsplash, before June 2017) | via github.com/elementary/wallpapers
+dahlia.webp: Tj Holowaychuk | Unsplash License, https://unsplash.com/photos/iGrsa9rL11o | via github.com/elementary/wallpapers
+patio.webp: casa-mila | CC0 / Public Domain | via github.com/BuddiesOfBudgie/budgie-backgrounds
+dune.webp: extreme-desert-hike | CC0 / Public Domain | via github.com/BuddiesOfBudgie/budgie-backgrounds
+frames.webp: high-trestle-trail | CC0 / Public Domain | via github.com/BuddiesOfBudgie/budgie-backgrounds
+rome.webp: roman-colosseum | CC0 / Public Domain | via github.com/BuddiesOfBudgie/budgie-backgrounds
+saturn.webp: saturnian-profile | CC0 / Public Domain | via github.com/BuddiesOfBudgie/budgie-backgrounds
+metro.webp: singaporean-cityscape | CC0 / Public Domain | via github.com/BuddiesOfBudgie/budgie-backgrounds
+lights.webp: abstract lights by matthias ripp | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
+boats.webp: boats-3051610cosmic | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
+stadium.webp: city-lights-in-darkness by matthew henry | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
+crescent.webp: crescent moon by stephen rahn | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
+milky.webp: darksky by bryant stiven salazar aguirre | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
+drops.webp: drop-of-water-by-rudy-van-der-veen | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
+fisher.webp: fish-3062034cosmic | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
+mist.webp: foggy mountain ridge by rosan harmens | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
+road.webp: forest road by monika murren | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
+bulbs.webp: light bulb by kari shea | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
+star.webp: peaking sun in lake by eberhard grossgasteiger | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
+sea.webp: rough water by ryan mcgilchrist | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
+jungle.webp: silent sunrise in the rainforest by eric li | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
+towers.webp: skyscraper-3094696cosmic | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
+lioness.webp: sleeping lion by yu chan chen | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
+falls.webp: standing by waterfall by jared erondu | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
+darkwood.webp: sun through trees by annie spratt | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
+beach.webp: sundown beach by quino al | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
+mirror.webp: trakking-by-pitchanok | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
+tube.webp: tunnel-urban-path by mitul shah | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
+rose.webp: blossom by monika murren | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
+bead.webp: aquamarine droplet by peter heeling | CC0 | via github.com/UbuntuBudgie/budgie-wallpapers
